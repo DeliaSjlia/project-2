@@ -12,10 +12,12 @@ export default function LoginForm() {
     name,
     setName,
     mode,
+    message,
     error,
     loading,
     submit,
     toggleMode,
+    handlePasswordReset,
   } = useLoginForm();
 
   async function handleSubmit(event) {
@@ -80,6 +82,7 @@ export default function LoginForm() {
       )}
 
       {error && <p style={{ color: "red" }}>{error}</p>}
+      {message && <p style={{ color: "green" }}>{message}</p>}
 
       <button type="submit" disabled={loading}>
         {loading
@@ -94,6 +97,17 @@ export default function LoginForm() {
           ? "Noch kein Konto? Konto erstellen"
           : "Bereits registriert? Anmelden"}
       </button>
+
+      {mode === "signin" && (
+        <button
+          type="button"
+          className="btn-text"
+          onClick={handlePasswordReset}
+          disabled={loading}
+        >
+          Passwort vergessen?
+        </button>
+      )}
     </form>
   );
 }

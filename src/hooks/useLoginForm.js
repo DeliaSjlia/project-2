@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   register,
   signIn,
+  resetPassword,
   getAuthErrorMessage,
 } from "../services/authService.js";
 
@@ -11,11 +12,13 @@ export function useLoginForm() {
   const [passwordRepeat, setPasswordRepeat] = useState("");
   const [name, setName] = useState("");
   const [mode, setMode] = useState("signin");
+  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
+    setMessage("");
     setError("");
 
     if (mode === "signup") {
@@ -39,6 +42,13 @@ export function useLoginForm() {
         await signIn(email, password);
       }
 
+      setPassword("");
+      setPasswordRepeat("");
+      setEmail("");
+      setName("");
+      setMessage("");
+      setError("");
+
       return true;
     } catch (authError) {
       setError(getAuthErrorMessage(authError));
@@ -50,7 +60,32 @@ export function useLoginForm() {
 
   function toggleMode() {
     setMode((current) => (current === "signin" ? "signup" : "signin"));
+    setPassword("");
+    setPasswordRepeat("");
+    setName("");
+    setMessage("");
     setError("");
+  }
+
+  async function handlePasswordReset() {
+    setMessage("");
+    setError("");
+
+    if (!email.trim()) {
+      setError("Bitte gib deine E-Mail-Adresse ein.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await resetPassword(email.trim());
+      setMessage("Eine E-Mail zum Zurücksetzen wurde gesendet.");
+    } catch (authError) {
+      setError(getAuthErrorMessage(authError));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return {
@@ -63,9 +98,11 @@ export function useLoginForm() {
     name,
     setName,
     mode,
+    message,
     error,
     loading,
     submit,
     toggleMode,
+    handlePasswordReset,
   };
 }
