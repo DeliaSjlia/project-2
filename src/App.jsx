@@ -13,6 +13,7 @@ import { mockFindMissingWordExercise } from "./data/mockFindMissingWordExercise"
 
 export default function App() {
   const [activeExercise, setActiveExercise] = useState(null);
+  const [loginMode, setLoginMode] = useState("signin");
 
   function closeExercise() {
     setActiveExercise(null);
@@ -20,7 +21,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      <Header onSignInClick={() => setLoginMode("signin")} />
 
       <main>
         {activeExercise === "vocabulary" ? (
@@ -128,7 +129,7 @@ export default function App() {
 
       <Footer />
 
-      <LoginDialog />
+      <LoginDialog mode={loginMode} onModeChange={setLoginMode} />
     </>
   );
 }

@@ -1,15 +1,38 @@
+import { useState } from "react";
 import { registrationDialogId } from "../vars.js";
 import LoginForm from "./LoginForm.jsx";
-export default function LoginDialog() {
-  return (
-    <dialog id={registrationDialogId} closedby="any">
-      <div>
-        <button type="button" commandfor={registrationDialogId} command="close">
-          ×
-        </button>
-      </div>
+import PasswordResetDialog from "./PasswordResetDialog.jsx";
 
-      <LoginForm />
-    </dialog>
+export default function LoginDialog({ mode, onModeChange }) {
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+
+  return (
+    <>
+      <dialog id={registrationDialogId} closedby="any">
+        <div>
+          <button type="button" commandfor={registrationDialogId} command="close">
+            ×
+          </button>
+        </div>
+
+        <LoginForm
+          mode={mode}
+          onModeChange={onModeChange}
+          onPasswordReset={(email) => {
+            setResetEmail(email);
+            document.getElementById(registrationDialogId)?.close();
+            setResetDialogOpen(true);
+          }}
+        />
+      </dialog>
+
+      <PasswordResetDialog
+        email={resetEmail}
+        onEmailChange={setResetEmail}
+        open={resetDialogOpen}
+        onClose={() => setResetDialogOpen(false)}
+      />
+    </>
   );
 }

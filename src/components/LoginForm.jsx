@@ -1,7 +1,7 @@
 import { useLoginForm } from "../hooks/useLoginForm.js";
 import { registrationDialogId } from "../vars.js";
 
-export default function LoginForm() {
+export default function LoginForm({ mode, onModeChange, onPasswordReset }) {
   const {
     email,
     setEmail,
@@ -11,14 +11,12 @@ export default function LoginForm() {
     setPasswordRepeat,
     name,
     setName,
-    mode,
     message,
     error,
     loading,
     submit,
     toggleMode,
-    handlePasswordReset,
-  } = useLoginForm();
+  } = useLoginForm(mode, onModeChange);
 
   async function handleSubmit(event) {
     const successful = await submit(event);
@@ -102,7 +100,7 @@ export default function LoginForm() {
         <button
           type="button"
           className="btn-text"
-          onClick={handlePasswordReset}
+          onClick={() => onPasswordReset(email)}
           disabled={loading}
         >
           Passwort vergessen?

@@ -2,16 +2,14 @@ import { useState } from "react";
 import {
   register,
   signIn,
-  resetPassword,
   getAuthErrorMessage,
 } from "../services/authService.js";
 
-export function useLoginForm() {
+export function useLoginForm(mode, setMode) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordRepeat, setPasswordRepeat] = useState("");
   const [name, setName] = useState("");
-  const [mode, setMode] = useState("signin");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -67,27 +65,6 @@ export function useLoginForm() {
     setError("");
   }
 
-  async function handlePasswordReset() {
-    setMessage("");
-    setError("");
-
-    if (!email.trim()) {
-      setError("Bitte gib deine E-Mail-Adresse ein.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      await resetPassword(email.trim());
-      setMessage("Eine E-Mail zum Zurücksetzen wurde gesendet.");
-    } catch (authError) {
-      setError(getAuthErrorMessage(authError));
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return {
     email,
     setEmail,
@@ -103,6 +80,5 @@ export function useLoginForm() {
     loading,
     submit,
     toggleMode,
-    handlePasswordReset,
   };
 }

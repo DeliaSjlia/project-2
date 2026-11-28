@@ -3,7 +3,7 @@ import beeLogo from "../assets/images/bee.svg";
 import { registrationDialogId } from "../vars";
 import { useAuth } from "../hooks/useAuth.js";
 
-export default function Header() {
+export default function Header({ onSignInClick }) {
   const { user, logOut } = useAuth();
 
   const [theme, setTheme] = useState(() => {
@@ -64,6 +64,7 @@ export default function Header() {
             commandFor={registrationDialogId}
             command="show-modal"
             className="btn-primary"
+            onClick={onSignInClick}
           >
             Anmelden
           </button>

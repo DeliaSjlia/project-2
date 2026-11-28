@@ -9,10 +9,20 @@ import {
 import { auth } from "../firebase.js";
 import { toAuthUser } from "../models/authUser.js";
 
+const authUserListeners = new Set();
+
 export function subscribeToAuth(onUserChanged) {
-  return onAuthStateChanged(auth, (firebaseUser) => {
+  const notify = (firebaseUser) => {
     onUserChanged(toAuthUser(firebaseUser));
-  });
+  };
+  authUserListeners.add(notify);
+
+  const unsubscribe = onAuthStateChanged(auth, notify);
+
+  return () => {
+    authUserListeners.delete(notify);
+    unsubscribe();
+  };
 }
 
 export function resetPassword(email) {
@@ -39,7 +49,10 @@ export async function register(email, password, displayName) {
     console.error("Fehler beim Aktualisieren des Profils:", profileError);
   }
 
-  return toAuthUser(credentials.user);
+  const user = toAuthUser(credentials.user);
+  authUserListeners.forEach((notify) => notify(credentials.user));
+
+  return user;
 }
 
 export function logOut() {
