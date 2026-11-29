@@ -61,7 +61,7 @@ export default function Header({ onSignInClick }) {
         ) : (
           <button
             type="button"
-            commandFor={registrationDialogId}
+            commandfor={registrationDialogId}
             command="show-modal"
             className="btn-primary"
             onClick={onSignInClick}
