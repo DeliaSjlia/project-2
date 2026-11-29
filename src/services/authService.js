@@ -1,17 +1,33 @@
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
 } from "firebase/auth";
 import { auth } from "../firebase.js";
 import { toAuthUser } from "../models/authUser.js";
+import { withRetry } from "../utils/withRetry.js";
+
+const authUserListeners = new Set();
 
 export function subscribeToAuth(onUserChanged) {
-  return onAuthStateChanged(auth, (firebaseUser) => {
+  const notify = (firebaseUser) => {
     onUserChanged(toAuthUser(firebaseUser));
-  });
+  };
+  authUserListeners.add(notify);
+
+  const unsubscribe = onAuthStateChanged(auth, notify);
+
+  return () => {
+    authUserListeners.delete(notify);
+    unsubscribe();
+  };
+}
+
+export function resetPassword(email) {
+  return sendPasswordResetEmail(auth, email);
 }
 
 export async function signIn(email, password) {
@@ -26,11 +42,18 @@ export async function register(email, password, displayName) {
     password,
   );
 
-  await updateProfile(credentials.user, {
-    displayName: displayName.trim(),
-  });
+  try {
+    await withRetry(() =>
+      updateProfile(credentials.user, { displayName: displayName.trim() }),
+    );
+  } catch (profileError) {
+    console.error("Fehler beim Aktualisieren des Profils:", profileError);
+  }
 
-  return toAuthUser(credentials.user);
+  const user = toAuthUser(credentials.user);
+  authUserListeners.forEach((notify) => notify(credentials.user));
+
+  return user;
 }
 
 export function logOut() {
@@ -39,7 +62,14 @@ export function logOut() {
 
 export function getAuthErrorMessage(error) {
   switch (error.code) {
+    case "auth/email-already-in-use":
+      return "Diese E-Mail-Adresse wird bereits verwendet.";
+    case "auth/weak-password":
+      return "Das Passwort ist zu schwach. Verwende mindestens 6 Zeichen.";
+    case "auth/operation-not-allowed":
+      return "Die Registrierung ist derzeit deaktiviert.";
     case "auth/invalid-credential":
+    case "auth/invalid-login-credentials":
       return "E-Mail-Adresse oder Passwort ist falsch.";
     case "auth/invalid-email":
       return "Bitte gib eine gültige E-Mail-Adresse ein.";
@@ -49,6 +79,10 @@ export function getAuthErrorMessage(error) {
       return "Zu viele Versuche. Bitte versuche es später erneut.";
     case "auth/network-request-failed":
       return "Netzwerkfehler. Bitte versuche es erneut.";
+    case "auth/missing-email":
+      return "Bitte gib eine E-Mail-Adresse ein.";
+    case "auth/missing-password":
+      return "Bitte gib ein Passwort ein.";
     default:
       return "Authentifizierung fehlgeschlagen.";
   }

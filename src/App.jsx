@@ -16,6 +16,7 @@ import { mockExerciseContent } from "./data/mockExerciseContent";
 
 export default function App() {
   const [activeExercise, setActiveExercise] = useState(null);
+  const [loginMode, setLoginMode] = useState("signin");
   const [selectedLanguage, setSelectedLanguage] = useState("es");
   const content = mockExerciseContent[selectedLanguage];
   const { user, isLoading: authLoading } = useAuth();
@@ -29,7 +30,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      <Header onSignInClick={() => setLoginMode("signin")} />
 
       <main>
         {activeExercise === null && (
@@ -141,7 +142,7 @@ export default function App() {
 
       <Footer />
 
-      <LoginDialog />
+      <LoginDialog mode={loginMode} onModeChange={setLoginMode} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useLoginForm } from "../hooks/useLoginForm.js";
 import { registrationDialogId } from "../vars.js";
 
-export default function LoginForm() {
+export default function LoginForm({ mode, onModeChange, onPasswordReset }) {
   const {
     email,
     setEmail,
@@ -11,12 +11,12 @@ export default function LoginForm() {
     setPasswordRepeat,
     name,
     setName,
-    mode,
+    message,
     error,
     loading,
     submit,
     toggleMode,
-  } = useLoginForm();
+  } = useLoginForm(mode, onModeChange);
 
   async function handleSubmit(event) {
     const successful = await submit(event);
@@ -80,6 +80,7 @@ export default function LoginForm() {
       )}
 
       {error && <p style={{ color: "red" }}>{error}</p>}
+      {message && <p style={{ color: "green" }}>{message}</p>}
 
       <button type="submit" disabled={loading}>
         {loading
@@ -94,6 +95,17 @@ export default function LoginForm() {
           ? "Noch kein Konto? Konto erstellen"
           : "Bereits registriert? Anmelden"}
       </button>
+
+      {mode === "signin" && (
+        <button
+          type="button"
+          className="btn-text"
+          onClick={() => onPasswordReset(email)}
+          disabled={loading}
+        >
+          Passwort vergessen?
+        </button>
+      )}
     </form>
   );
 }

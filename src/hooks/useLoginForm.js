@@ -5,17 +5,18 @@ import {
   getAuthErrorMessage,
 } from "../services/authService.js";
 
-export function useLoginForm() {
+export function useLoginForm(mode, setMode) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordRepeat, setPasswordRepeat] = useState("");
   const [name, setName] = useState("");
-  const [mode, setMode] = useState("signin");
+  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
+    setMessage("");
     setError("");
 
     if (mode === "signup") {
@@ -39,6 +40,13 @@ export function useLoginForm() {
         await signIn(email, password);
       }
 
+      setPassword("");
+      setPasswordRepeat("");
+      setEmail("");
+      setName("");
+      setMessage("");
+      setError("");
+
       return true;
     } catch (authError) {
       setError(getAuthErrorMessage(authError));
@@ -50,6 +58,10 @@ export function useLoginForm() {
 
   function toggleMode() {
     setMode((current) => (current === "signin" ? "signup" : "signin"));
+    setPassword("");
+    setPasswordRepeat("");
+    setName("");
+    setMessage("");
     setError("");
   }
 
@@ -63,6 +75,7 @@ export function useLoginForm() {
     name,
     setName,
     mode,
+    message,
     error,
     loading,
     submit,
