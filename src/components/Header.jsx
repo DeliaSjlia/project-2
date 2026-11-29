@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import beeLogo from "../assets/images/bee.svg";
-import { registrationDialogId } from "../vars";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
 
-export default function Header({ onSignInClick }) {
+export default function Header() {
   const { user, logOut } = useAuth();
+  const navigate = useNavigate();
 
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -23,16 +24,21 @@ export default function Header({ onSignInClick }) {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  async function handleLogOut() {
+    await logOut();
+    navigate("/");
+  }
+
   function toggleTheme() {
     setTheme((current) => (current === "light" ? "dark" : "light"));
   }
 
   return (
     <header>
-      <a href="/" className="logo" aria-label="VocaBee Startseite">
+      <Link to="/" className="logo" aria-label="VocaBee Startseite">
         <img src={beeLogo} alt="" width="22" height="22" />
         <span>VocaBee</span>
-      </a>
+      </Link>
 
       <nav aria-label="Hauptnavigation">
         <a href="#">Sprachen</a>
@@ -54,20 +60,14 @@ export default function Header({ onSignInClick }) {
               <span>{user.displayName || user.email}</span>
             </span>
 
-            <button type="button" className="btn-primary" onClick={logOut}>
+            <button type="button" className="btn-primary" onClick={handleLogOut}>
               Abmelden
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            commandfor={registrationDialogId}
-            command="show-modal"
-            className="btn-primary"
-            onClick={onSignInClick}
-          >
+          <Link to="/login" className="btn-primary">
             Anmelden
-          </button>
+          </Link>
         )}
       </nav>
     </header>
