@@ -15,9 +15,9 @@ export default function LearningDashboard({ userId, authLoading }) {
         <>
           <dl>
             <div><dt>Abgeschlossene Übungen</dt><dd>{dashboard.completedExercises}</dd></div>
-            <div><dt>Streak</dt><dd>{dashboard.streak} {dashboard.streak === 1 ? "Tag" : "Tage"}</dd></div>
+            <div><dt>Aktuelle Streak</dt><dd>{dashboard.currentStreak} {dashboard.currentStreak === 1 ? "Tag" : "Tage"}</dd></div>
+            <div><dt>Längste Streak</dt><dd>{dashboard.longestStreak} {dashboard.longestStreak === 1 ? "Tag" : "Tage"}</dd></div>
           </dl>
-          <p>Eine abgeschlossene Übung pro Tag genügt. Tagesgrenze: Schweizer Zeit.</p>
           {dashboard.fromCache && <p role="status">Zwischengespeicherte Daten. Die Bestätigung vom Server steht noch aus.</p>}
         </>
       )}

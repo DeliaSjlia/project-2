@@ -32,7 +32,9 @@ export default function App() {
       <Header />
 
       <main>
-        <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
+        {activeExercise === null && (
+          <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
+        )}
         <CompletionSaveStatus attempts={saving.attempts} onRetry={saving.retry} />
         {activeExercise === "vocabulary" ? (
           <VocabularyExercise

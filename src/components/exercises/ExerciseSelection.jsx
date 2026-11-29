@@ -5,11 +5,12 @@ import { getLanguage } from "../../data/languages";
 import { defaultHiraganaHelp } from "../../utils/japaneseReading";
 import JapaneseReadingSettings from "./JapaneseReadingSettings";
 
-export default function ExerciseSelection({ title, items, groups, targetLanguage = "es", onClose, children }) {
+export default function ExerciseSelection({ title, items, groups, targetLanguage = "es", allowDirectionSelection = false, onClose, children }) {
   const [difficulty, setDifficulty] = useState(null);
   const [selectedGroupIds, setSelectedGroupIds] = useState([]);
   const [session, setSession] = useState(null);
   const [showHiragana, setShowHiragana] = useState(false);
+  const [direction, setDirection] = useState("forward");
   const language = getLanguage(targetLanguage);
   const availableGroups = getAvailableGroups(items, groups, targetLanguage);
   const difficultyGroups = availableGroups.filter((group) => group.difficulty === difficulty);
@@ -62,6 +63,31 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
         <>
           <h3>{difficultyLabel}: Wähle deine Themengruppen</h3>
           <p>Du übst alle Inhalte der ausgewählten Gruppen.</p>
+          {allowDirectionSelection && (
+            <fieldset>
+              <legend>Übersetzungsrichtung</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="vocabulary-direction"
+                  value="forward"
+                  checked={direction === "forward"}
+                  onChange={() => setDirection("forward")}
+                />
+                Deutsch → {language.label}
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="vocabulary-direction"
+                  value="reverse"
+                  checked={direction === "reverse"}
+                  onChange={() => setDirection("reverse")}
+                />
+                {language.label} → Deutsch
+              </label>
+            </fieldset>
+          )}
           {targetLanguage === "ja" && (
             <JapaneseReadingSettings checked={showHiragana} onChange={setShowHiragana} />
           )}
@@ -88,7 +114,7 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
           <button
             type="button"
             disabled={selectedItems.length === 0}
-            onClick={() => setSession({ items: selectedItems, settings: { showHiragana } })}
+            onClick={() => setSession({ items: selectedItems, settings: { showHiragana, direction } })}
           >
             Übung starten
           </button>
