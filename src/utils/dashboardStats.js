@@ -24,10 +24,20 @@ export function getDashboardStats(completions, now = new Date(), timeZone = dash
   );
   const today = getPracticeDay(now, timeZone);
   let day = activeDays.has(today) ? today : today - 1;
-  let streak = 0;
+  let currentStreak = 0;
   while (activeDays.has(day)) {
-    streak += 1;
+    currentStreak += 1;
     day -= 1;
   }
-  return { completedExercises: uniqueCompletions.size, streak };
+
+  let longestStreak = 0;
+  let consecutiveDays = 0;
+  let previousDay = null;
+  for (const practiceDay of [...activeDays].sort((a, b) => a - b)) {
+    consecutiveDays = practiceDay === previousDay + 1 ? consecutiveDays + 1 : 1;
+    longestStreak = Math.max(longestStreak, consecutiveDays);
+    previousDay = practiceDay;
+  }
+
+  return { completedExercises: uniqueCompletions.size, currentStreak, longestStreak };
 }
