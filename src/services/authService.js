@@ -1,5 +1,6 @@
 import {
   createUserWithEmailAndPassword,
+  fetchSignInMethodsForEmail,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -24,6 +25,11 @@ export function subscribeToAuth(onUserChanged) {
     authUserListeners.delete(notify);
     unsubscribe();
   };
+}
+
+export async function checkEmailExists(email) {
+  const methods = await fetchSignInMethodsForEmail(auth, email);
+  return methods.length > 0;
 }
 
 export function resetPassword(email) {

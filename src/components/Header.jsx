@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import beeLogo from "../assets/images/bee.svg";
 import moon from "../assets/illustrations/moon.svg";
 import sun from "../assets/illustrations/sun.svg";
-import { registrationDialogId } from "../vars";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
 import Button from "./ui/Button.jsx";
 
-export default function Header({ onSignInClick }) {
+export default function Header() {
   const { user, logOut } = useAuth();
+  const navigate = useNavigate();
 
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -26,22 +27,28 @@ export default function Header({ onSignInClick }) {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  async function handleLogOut() {
+    await logOut();
+    navigate("/");
+  }
+
   function toggleTheme() {
     setTheme((current) => (current === "light" ? "dark" : "light"));
   }
 
   return (
     <header>
-      <a href="/" className="logo" aria-label="VocaBee Startseite">
+      <Link to="/" className="logo" aria-label="VocaBee Startseite">
         <img src={beeLogo} alt="" width="22" height="22" />
         <span>VocaBee</span>
-      </a>
+      </Link>
 
       <nav aria-label="Hauptnavigation">
         <a href="#">Sprachen</a>
         <a href="#">Kurse</a>
         <Button
           variant="ghost"
+          className="theme-toggle"
           iconOnly
           icon={<img src={theme === "light" ? moon : sun} alt="" />}
           onClick={toggleTheme}
@@ -56,19 +63,14 @@ export default function Header({ onSignInClick }) {
               <span>{user.displayName || user.email}</span>
             </span>
 
-            <Button variant="secondary" onClick={logOut}>
+            <Button variant="secondary" onClick={handleLogOut}>
               Abmelden
             </Button>
           </>
         ) : (
-          <Button
-            variant="primary"
-            commandfor={registrationDialogId}
-            command="show-modal"
-            onClick={onSignInClick}
-          >
+          <Link to="/login" className="btn btn-primary">
             Anmelden
-          </Button>
+          </Link>
         )}
       </nav>
     </header>
