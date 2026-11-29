@@ -8,6 +8,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../firebase.js";
 import { toAuthUser } from "../models/authUser.js";
+import { withRetry } from "../utils/withRetry.js";
 
 const authUserListeners = new Set();
 
@@ -42,9 +43,9 @@ export async function register(email, password, displayName) {
   );
 
   try {
-    await updateProfile(credentials.user, {
-      displayName: displayName.trim(),
-    });
+    await withRetry(() =>
+      updateProfile(credentials.user, { displayName: displayName.trim() }),
+    );
   } catch (profileError) {
     console.error("Fehler beim Aktualisieren des Profils:", profileError);
   }
