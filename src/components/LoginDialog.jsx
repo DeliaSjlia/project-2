@@ -2,6 +2,7 @@ import { useState } from "react";
 import { registrationDialogId } from "../vars.js";
 import LoginForm from "./LoginForm.jsx";
 import PasswordResetDialog from "./PasswordResetDialog.jsx";
+import Button from "./ui/Button.jsx";
 
 export default function LoginDialog({ mode, onModeChange }) {
   const [resetEmail, setResetEmail] = useState("");
@@ -11,9 +12,14 @@ export default function LoginDialog({ mode, onModeChange }) {
     <>
       <dialog id={registrationDialogId} closedby="any">
         <div>
-          <button type="button" commandfor={registrationDialogId} command="close">
-            ×
-          </button>
+          <Button
+            variant="ghost"
+            iconOnly
+            icon="×"
+            aria-label="Schliessen"
+            commandfor={registrationDialogId}
+            command="close"
+          />
         </div>
 
         <LoginForm

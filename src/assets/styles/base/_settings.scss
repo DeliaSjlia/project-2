@@ -9,8 +9,11 @@
   --c-muted: #57534e;
 
   --c-primary: #92400e;
-  --c-primary-hover: #451a03;
-  --c-primary-text: #ffffff;
+
+  --c-button-primary-bg: #eab308;
+  --c-button-primary-hover-bg: #facc15;
+  --c-button-primary-text: #292524;
+  --c-button-primary-hover-text: #1c1917;
 
   --c-secondary: #f5e7bd;
   --c-secondary-hover: #e4cb83;
@@ -20,6 +23,10 @@
   --c-focus: #92400e;
 
   --font: Arial, sans-serif;
+  --space-unit: 0.25rem;
+  --border-width-thin: 1px;
+  --border-width-thick: calc(var(--border-width-thin) * 2);
+  --font-weight-semibold: 600;
   --radius: 8px;
   --max-width: 1320px;
   --page-padding: max(24px, calc((100% - var(--max-width)) / 2 + 24px));
@@ -36,8 +43,11 @@
   --c-muted: #d6d3d1;
 
   --c-primary: #fbbf24;
-  --c-primary-hover: #d97706;
-  --c-primary-text: #1c1917;
+
+  --c-button-primary-bg: #fbbf24;
+  --c-button-primary-hover-bg: #fcd34d;
+  --c-button-primary-text: #292524;
+  --c-button-primary-hover-text: #1c1917;
 
   --c-secondary: #44403c;
   --c-secondary-hover: #57534e;
@@ -45,4 +55,12 @@
 
   --c-border: #57534e;
   --c-focus: #fbbf24;
+}
+
+@media (forced-colors: active) {
+  :root {
+    // Follow the user's system palette in high contrast mode.
+    --c-button-forced-border: ButtonText;
+    --c-button-forced-disabled: GrayText;
+  }
 }

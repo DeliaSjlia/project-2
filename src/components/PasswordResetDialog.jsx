@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getAuthErrorMessage, resetPassword } from "../services/authService.js";
+import Button from "./ui/Button.jsx";
 
 export default function PasswordResetDialog({
   email,
@@ -40,9 +41,13 @@ export default function PasswordResetDialog({
 
   return (
     <dialog ref={dialogRef} closedby="any" onClose={onClose}>
-      <button type="button" onClick={() => dialogRef.current.close()}>
-        ×
-      </button>
+      <Button
+        variant="ghost"
+        iconOnly
+        icon="×"
+        aria-label="Schliessen"
+        onClick={() => dialogRef.current.close()}
+      />
       <form onSubmit={handleSubmit}>
         <h2>Passwort zurücksetzen</h2>
         <p>
@@ -63,9 +68,9 @@ export default function PasswordResetDialog({
         {error && <p style={{ color: "red" }}>{error}</p>}
         {message && <p style={{ color: "green" }}>{message}</p>}
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Bitte warten..." : "Link senden"}
-        </button>
+        <Button variant="primary" type="submit" loading={loading}>
+          Link senden
+        </Button>
       </form>
     </dialog>
   );

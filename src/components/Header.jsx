@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import beeLogo from "../assets/images/bee.svg";
 import { registrationDialogId } from "../vars";
 import { useAuth } from "../hooks/useAuth.js";
+import Button from "./ui/Button.jsx";
 
 export default function Header({ onSignInClick }) {
   const { user, logOut } = useAuth();
@@ -37,15 +38,15 @@ export default function Header({ onSignInClick }) {
       <nav aria-label="Hauptnavigation">
         <a href="#">Sprachen</a>
         <a href="#">Kurse</a>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          iconOnly
+          icon={theme === "light" ? "🌙" : "☀️"}
           className="theme-toggle"
           onClick={toggleTheme}
           aria-label="Modus wechseln"
           aria-pressed={theme === "dark"}
-        >
-          <span aria-hidden="true">{theme === "light" ? "🌙" : "☀️"}</span>
-        </button>
+        />
 
         {user ? (
           <>
@@ -54,20 +55,19 @@ export default function Header({ onSignInClick }) {
               <span>{user.displayName || user.email}</span>
             </span>
 
-            <button type="button" className="btn-primary" onClick={logOut}>
+            <Button variant="secondary" onClick={logOut}>
               Abmelden
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="primary"
             commandfor={registrationDialogId}
             command="show-modal"
-            className="btn-primary"
             onClick={onSignInClick}
           >
             Anmelden
-          </button>
+          </Button>
         )}
       </nav>
     </header>

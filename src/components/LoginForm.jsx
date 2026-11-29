@@ -1,5 +1,6 @@
 import { useLoginForm } from "../hooks/useLoginForm.js";
 import { registrationDialogId } from "../vars.js";
+import Button from "./ui/Button.jsx";
 
 export default function LoginForm({ mode, onModeChange, onPasswordReset }) {
   const {
@@ -82,29 +83,24 @@ export default function LoginForm({ mode, onModeChange, onPasswordReset }) {
       {error && <p style={{ color: "red" }}>{error}</p>}
       {message && <p style={{ color: "green" }}>{message}</p>}
 
-      <button type="submit" disabled={loading}>
-        {loading
-          ? "Bitte warten..."
-          : mode === "signin"
-            ? "Anmelden"
-            : "Konto erstellen"}
-      </button>
+      <Button variant="primary" type="submit" loading={loading}>
+        {mode === "signin" ? "Anmelden" : "Konto erstellen"}
+      </Button>
 
-      <button type="button" className="btn-text" onClick={toggleMode}>
+      <Button variant="text" onClick={toggleMode}>
         {mode === "signin"
           ? "Noch kein Konto? Konto erstellen"
           : "Bereits registriert? Anmelden"}
-      </button>
+      </Button>
 
       {mode === "signin" && (
-        <button
-          type="button"
-          className="btn-text"
+        <Button
+          variant="text"
           onClick={() => onPasswordReset(email)}
           disabled={loading}
         >
           Passwort vergessen?
-        </button>
+        </Button>
       )}
     </form>
   );
