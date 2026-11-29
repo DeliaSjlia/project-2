@@ -1,10 +1,14 @@
+import { ArrowLeft } from "lucide-react";
+import Button from "../ui/Button.jsx";
 import ExerciseProgress from "./ExerciseProgress";
 import ExerciseResults from "./ExerciseResults";
 
 export default function ExerciseFrame({ title, round, onClose, vocabulary = false, children }) {
   return (
     <section aria-label={title}>
-      <button type="button" onClick={onClose}>← Zurück</button>
+      <Button variant="text" icon={<ArrowLeft />} onClick={onClose}>
+        Zurück
+      </Button>
       <h2>{title}</h2>
       {round.total === 0 ? (
         <p>Es sind noch keine Übungen vorhanden.</p>

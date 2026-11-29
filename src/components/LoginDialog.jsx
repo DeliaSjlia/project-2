@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 import { registrationDialogId } from "../vars.js";
 import LoginForm from "./LoginForm.jsx";
 import PasswordResetDialog from "./PasswordResetDialog.jsx";
@@ -15,7 +16,7 @@ export default function LoginDialog({ mode, onModeChange }) {
           <Button
             variant="ghost"
             iconOnly
-            icon="×"
+            icon={<X />}
             aria-label="Schliessen"
             commandfor={registrationDialogId}
             command="close"

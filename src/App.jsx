@@ -13,6 +13,9 @@ import TranslationExercise from "./components/TranslationExercise";
 import FindMissingWordExercise from "./components/FindMissingWordExercise";
 
 import { mockExerciseContent } from "./data/mockExerciseContent";
+import honeyPot from "./assets/illustrations/honey-pot.svg";
+import cherryBlossom from "./assets/illustrations/cherry-blossom.svg";
+import sunflower from "./assets/illustrations/sunflower.svg";
 
 export default function App() {
   const [activeExercise, setActiveExercise] = useState(null);
@@ -85,7 +88,10 @@ export default function App() {
 
               <div className="cards">
                 <article>
-                  <h3>🍯 Vokabeln</h3>
+                  <h3>
+                    <img className="illustration" src={honeyPot} alt="" aria-hidden="true" />{" "}
+                    Vokabeln
+                  </h3>
                   <p>Wiederhole bekannte Wörter und lerne neue dazu.</p>
 
                   <button
@@ -97,7 +103,10 @@ export default function App() {
                 </article>
 
                 <article>
-                  <h3>🌸 Übersetzung</h3>
+                  <h3>
+                    <img className="illustration" src={cherryBlossom} alt="" aria-hidden="true" />{" "}
+                    Übersetzung
+                  </h3>
                   <p>Übersetze kurze Sätze in deine Zielsprache.</p>
 
                   <button
@@ -109,7 +118,10 @@ export default function App() {
                 </article>
 
                 <article>
-                  <h3>🌻 Lückentext</h3>
+                  <h3>
+                    <img className="illustration" src={sunflower} alt="" aria-hidden="true" />{" "}
+                    Lückentext
+                  </h3>
                   <p>Ergänze fehlende Wörter und übe im Kontext.</p>
 
                   <button

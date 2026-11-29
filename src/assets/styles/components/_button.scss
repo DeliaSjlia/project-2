@@ -113,10 +113,15 @@
   line-height: 1;
 }
 
-.btn__icon > svg {
+.btn__icon > svg,
+.btn__icon > img {
   display: block;
   inline-size: 100%;
   block-size: 100%;
+}
+
+.btn__icon > img {
+  object-fit: contain;
 }
 
 .btn--loading:disabled {

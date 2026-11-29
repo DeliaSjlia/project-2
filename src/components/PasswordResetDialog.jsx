@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { getAuthErrorMessage, resetPassword } from "../services/authService.js";
 import Button from "./ui/Button.jsx";
 
@@ -44,7 +45,7 @@ export default function PasswordResetDialog({
       <Button
         variant="ghost"
         iconOnly
-        icon="×"
+        icon={<X />}
         aria-label="Schliessen"
         onClick={() => dialogRef.current.close()}
       />

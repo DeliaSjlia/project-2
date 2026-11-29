@@ -4,19 +4,20 @@ Import the shared component from `src/components/ui/Button.jsx`. Its styles are
 included by the existing global SCSS entry point.
 
 ```jsx
+import { ArrowLeft, ArrowRight, Plus, X } from "lucide-react";
 import Button from "./ui/Button.jsx";
 
 <Button onClick={save}>Speichern</Button>
 <Button variant="secondary" onClick={cancel}>Abbrechen</Button>
 <Button variant="text" onClick={reset}>Zurücksetzen</Button>
-<Button variant="text" icon="←" onClick={back}>Zurück</Button>
+<Button variant="text" icon={<ArrowLeft />} onClick={back}>Zurück</Button>
 
-<Button icon="+" onClick={add}>Hinzufügen</Button>
-<Button icon="→" iconPosition="end" onClick={next}>Weiter</Button>
+<Button variant="primary" icon={<Plus />} onClick={add}>Hinzufügen</Button>
+<Button variant="primary" icon={<ArrowRight />} iconPosition="end" onClick={next}>Weiter</Button>
 
 <Button
   variant="ghost"
-  icon="×"
+  icon={<X />}
   iconOnly
   aria-label="Schliessen"
   onClick={close}
@@ -68,6 +69,13 @@ grow vertically, and the rem-based spacing follows the user's root font size.
 The component wraps icons in an `aria-hidden` span and manages spacing. Supply an
 SVG element directly through `icon`; it inherits the icon slot's dimensions.
 Use `currentColor` in the SVG's fill or stroke to match the button text.
+
+Use named imports from `lucide-react` for interface icons. Pass the icon element
+directly, for example `icon={<Plus />}`. Lucide's SVG icons inherit the button's
+text color, while the button controls their size and spacing. Dialog close buttons
+use `X` and back buttons use `ArrowLeft`. Theme switching uses the local `moon.svg`
+and `sun.svg` illustrations. Pass an image through the same slot, for example
+`icon={<img src={moon} alt="" />}`; the button sizes both SVG elements and images.
 
 An icon-only button requires both an icon and a nonempty `aria-label` or
 `aria-labelledby` pointing to an existing label. Missing either throws a descriptive

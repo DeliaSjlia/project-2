@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import beeLogo from "../assets/images/bee.svg";
+import moon from "../assets/illustrations/moon.svg";
+import sun from "../assets/illustrations/sun.svg";
 import { registrationDialogId } from "../vars";
 import { useAuth } from "../hooks/useAuth.js";
 import Button from "./ui/Button.jsx";
@@ -41,8 +43,7 @@ export default function Header({ onSignInClick }) {
         <Button
           variant="ghost"
           iconOnly
-          icon={theme === "light" ? "🌙" : "☀️"}
-          className="theme-toggle"
+          icon={<img src={theme === "light" ? moon : sun} alt="" />}
           onClick={toggleTheme}
           aria-label="Modus wechseln"
           aria-pressed={theme === "dark"}

@@ -59,7 +59,7 @@
 
 @media (forced-colors: active) {
   :root {
-    // Follow the user's system palette in high contrast mode.
+    // follows users system palette in high contrast mode
     --c-button-forced-border: ButtonText;
     --c-button-forced-disabled: GrayText;
   }
