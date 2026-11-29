@@ -1,0 +1,44 @@
+import { Link, useLocation } from "react-router";
+import { useForgotPasswordForm } from "../hooks/useForgotPasswordForm.js";
+
+export default function ForgotPasswordPage() {
+  const location = useLocation();
+  const { email, setEmail, message, error, loading, submit } =
+    useForgotPasswordForm(location.state?.email ?? "");
+
+  return (
+    <section className="auth-page">
+      <form className="auth-form" onSubmit={submit}>
+        <h1>Passwort zurücksetzen</h1>
+        <p>
+          Wir senden dir eine E-Mail mit einem Link, über den du dein Passwort
+          zurücksetzen kannst.
+        </p>
+
+        <label>
+          E-Mail
+          <input
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+
+        {error && <p className="auth-error">{error}</p>}
+        {message && <p className="auth-message">{message}</p>}
+
+        <button type="submit" className="btn btn-primary" disabled={loading}>
+          {loading ? "Bitte warten..." : "Link senden"}
+        </button>
+
+        <div className="auth-links">
+          <Link to={email.trim() ? "/login/password" : "/login"} state={{ email: email.trim() }}>
+            Zurück zur Anmeldung
+          </Link>
+        </div>
+      </form>
+    </section>
+  );
+}
