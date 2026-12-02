@@ -8,15 +8,15 @@ import { ArrowLeft, ArrowRight, Plus, X } from "lucide-react";
 import Button from "./ui/Button.jsx";
 
 <Button onClick={save}>Speichern</Button>
-<Button variant="secondary" onClick={cancel}>Abbrechen</Button>
+<Button variant="ghost" onClick={cancel}>Abbrechen</Button>
 <Button variant="text" onClick={reset}>Zurücksetzen</Button>
-<Button variant="text" icon={<ArrowLeft />} onClick={back}>Zurück</Button>
+<Button variant="text" icon={<ArrowLeft />} to="/login">Zurück</Button>
 
-<Button variant="primary" icon={<Plus />} onClick={add}>Hinzufügen</Button>
-<Button variant="primary" icon={<ArrowRight />} iconPosition="end" onClick={next}>Weiter</Button>
+<Button variant="filled" icon={<Plus />} onClick={add}>Hinzufügen</Button>
+<Button variant="filled" icon={<ArrowRight />} iconPosition="end" onClick={next}>Weiter</Button>
 
 <Button
-  variant="ghost"
+  variant="plain"
   icon={<X />}
   iconOnly
   aria-label="Schliessen"
@@ -28,30 +28,44 @@ import Button from "./ui/Button.jsx";
 
 | Prop | Values | Default |
 | --- | --- | --- |
-| `variant` | `"primary"`, `"secondary"`, `"text"`, `"ghost"` | `"primary"` |
+| `variant` | `"filled"`, `"ghost"`, `"plain"`, `"text"` | `"filled"` |
 | `size` | `"sm"`, `"md"`, `"lg"` | `"md"` |
 | `icon` | React node, such as an SVG element or symbol | None |
 | `iconPosition` | `"start"`, `"end"` | `"start"` |
 | `iconOnly` | Boolean; square button containing only the icon | `false` |
 | `loading` | Boolean; disables activation and displays a spinner | `false` |
 | `children` | Visible label | None |
-| `type` | Native button type | `"button"` |
-| `disabled` | Native disabled state | `false` |
+| `href` | URL; renders a native `<a>` | None |
+| `to` | Router destination; renders a React Router `<Link>` with an `href` | None |
+| `state` | Route state passed with `to` | None |
+| `type` | Native button type; applies only without a destination | `"button"` |
+| `disabled` | Disables activation for buttons and links | `false` |
 
-`text` displays an underlined label without a background, border, or horizontal
-padding. An optional arrow or icon remains separate from the underline. `ghost`
-has no underline or filled background at rest and shows a subtle background on
-hover. Use it for controls such as the theme toggle and dialog close buttons.
+Variants describe appearance and work with both actions and navigation:
 
-Primary buttons have a yellow background and dark text in both themes. On hover,
-the background becomes lighter and the text slightly darker. Use `primary` for
-the main action, such as signing in or submitting a form, and `secondary` for
-supporting actions, such as signing out.
+- `filled`: yellow background and dark text in both themes; lighter on hover.
+- `ghost`: transparent background, 2px border, and semibold text; text and border
+  change to the theme accent on hover. This is the former `secondary` appearance.
+- `plain`: no border or background at rest, with a subtle background on hover.
+  This is the former `ghost` appearance, used by the theme toggle.
+- `text`: underlined label without a background, border, or horizontal padding.
+  An optional icon stays separate from the underline.
 
-Secondary buttons have a transparent background, a 2px border, and semibold
-text (weight 600). On hover, the text and border change to the theme's gold/yellow
-accent while the background stays transparent. Padding compensates for the thicker
-border to keep sizing consistent with primary buttons.
+Use `href` for a native link, including external URLs, downloads, and page anchors.
+Use `to` for app routes to retain client-side navigation and optional route `state`.
+Supply one destination. Both render a real `<a>` with an `href` and support opening
+in another tab. Without a destination, the component renders a `<button>`.
+
+```jsx
+<Button href="https://example.com" target="_blank" rel="noopener">Website</Button>
+<Button to="/login" state={{ email }} variant="text">Zurück zur Anmeldung</Button>
+```
+
+Use links for navigation between screens, including exercise back controls.
+Exercise, language, difficulty, selected groups, and round settings are represented
+in the URL so these links also work after a reload or in another tab. Returning
+from a round preserves its selection and settings; reopening a round starts it
+again. Controls that submit forms or toggle the interface remain buttons.
 
 Sizing uses the `--space-unit` scale in `_settings.scss` (`0.25rem`), together
 with the shared border-width and font-weight variables. Small, medium, and large
@@ -83,10 +97,14 @@ error. Its `children` are not rendered, and `iconPosition` has no effect.
 
 Keep the label the same while loading. The spinner overlays the existing content
 to preserve the button's dimensions; the label stays available to assistive
-technology. Loading sets `disabled` and `aria-busy="true"`. When loading ends,
-the supplied `disabled` and `aria-busy` values apply again.
+technology. Loading sets `aria-busy="true"` and blocks activation. Buttons use native `disabled`.
+Disabled or loading links use `aria-disabled="true"`, lose their destination and
+tab stop, and prevent clicks without calling `onClick`. Their destination returns
+when enabled. When loading ends, the supplied `disabled` and `aria-busy` values
+apply again.
 
 Native props such as `onClick`, `form`, `name`, `value`, `command`, `commandfor`,
-`aria-*`, `data-*`, and `ref` pass through to the real `<button>`. `className` is
+`aria-*`, `data-*`, and `ref` pass through to the rendered element. Use attributes appropriate to
+that element; button-only attributes such as `form` belong on action buttons. `className` is
 added alongside the component's classes. Choose `type="submit"` explicitly for
 form submission.

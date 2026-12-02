@@ -1,4 +1,5 @@
-import { Link, useLocation } from "react-router";
+import Button from "../components/ui/Button.jsx";
+import { useLocation } from "react-router";
 import { useForgotPasswordForm } from "../hooks/useForgotPasswordForm.js";
 
 export default function ForgotPasswordPage() {
@@ -29,14 +30,18 @@ export default function ForgotPasswordPage() {
         {error && <p className="auth-error">{error}</p>}
         {message && <p className="auth-message">{message}</p>}
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? "Bitte warten..." : "Link senden"}
-        </button>
+        <Button type="submit" loading={loading}>
+          Link senden
+        </Button>
 
         <div className="auth-links">
-          <Link to={email.trim() ? "/login/password" : "/login"} state={{ email: email.trim() }}>
+          <Button
+            variant="text"
+            to={email.trim() ? "/login/password" : "/login"}
+            state={{ email: email.trim() }}
+          >
             Zurück zur Anmeldung
-          </Link>
+          </Button>
         </div>
       </form>
     </section>

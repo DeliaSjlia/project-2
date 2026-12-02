@@ -35,13 +35,13 @@ function VocabularyCard({ word, direction, onAnswer, showHiragana }) {
   );
 }
 
-function VocabularyRound({ words, targetLanguage, direction, showHiragana, onClose, onRoundComplete }) {
+function VocabularyRound({ words, targetLanguage, direction, showHiragana, backTo, onRoundComplete }) {
   const round = useExerciseRound(words, { exerciseType: "vocabulary", targetLanguage, onRoundComplete });
   const language = getLanguage(targetLanguage);
   const directionLabel = direction === "reverse" ? `${language.label} → Deutsch` : `Deutsch → ${language.label}`;
 
   return (
-    <ExerciseFrame title={`Vokabeln üben · ${directionLabel}`} round={round} onClose={onClose} vocabulary>
+    <ExerciseFrame title={`Vokabeln üben · ${directionLabel}`} round={round} backTo={backTo} vocabulary>
       {round.currentItem && (
         <VocabularyCard
           key={`${round.roundNumber}:${round.currentIndex}`}
@@ -55,16 +55,17 @@ function VocabularyRound({ words, targetLanguage, direction, showHiragana, onClo
   );
 }
 
-export default function VocabularyExercise({ words = [], groups = mockLearningGroups, targetLanguage = "es", onClose, onRoundComplete }) {
+export default function VocabularyExercise({ words = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
   return (
-    <ExerciseSelection title="Vokabeln üben" items={words} groups={groups} targetLanguage={targetLanguage} allowDirectionSelection onClose={onClose}>
-      {(selectedItems, backToSelection, settings) => (
+    <ExerciseSelection title="Vokabeln üben" exerciseType="vocabulary" items={words} groups={groups} targetLanguage={targetLanguage} allowDirectionSelection>
+      {(selectedItems, selectionHref, settings) => (
         <VocabularyRound
+          key={selectionHref}
           words={selectedItems}
           targetLanguage={targetLanguage}
           direction={settings.direction}
           showHiragana={settings.showHiragana}
-          onClose={backToSelection}
+          backTo={selectionHref}
           onRoundComplete={onRoundComplete}
         />
       )}
