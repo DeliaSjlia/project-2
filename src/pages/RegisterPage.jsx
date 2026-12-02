@@ -73,7 +73,7 @@ export default function RegisterPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button type="submit" className="btn-primary" disabled={loading}>
+        <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? "Bitte warten..." : "Konto erstellen"}
         </button>
       </form>

@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import beeLogo from "../assets/images/bee.svg";
+import moon from "../assets/illustrations/moon.svg";
+import sun from "../assets/illustrations/sun.svg";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
+import Button from "./ui/Button.jsx";
 
 export default function Header() {
   const { user, logOut } = useAuth();
@@ -43,15 +46,15 @@ export default function Header() {
       <nav aria-label="Hauptnavigation">
         <a href="#">Sprachen</a>
         <a href="#">Kurse</a>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           className="theme-toggle"
+          iconOnly
+          icon={<img src={theme === "light" ? moon : sun} alt="" />}
           onClick={toggleTheme}
           aria-label="Modus wechseln"
           aria-pressed={theme === "dark"}
-        >
-          <span aria-hidden="true">{theme === "light" ? "🌙" : "☀️"}</span>
-        </button>
+        />
 
         {user ? (
           <>
@@ -60,12 +63,12 @@ export default function Header() {
               <span>{user.displayName || user.email}</span>
             </span>
 
-            <button type="button" className="btn-primary" onClick={handleLogOut}>
+            <Button variant="secondary" onClick={handleLogOut}>
               Abmelden
-            </button>
+            </Button>
           </>
         ) : (
-          <Link to="/login" className="btn-primary">
+          <Link to="/login" className="btn btn-primary">
             Anmelden
           </Link>
         )}

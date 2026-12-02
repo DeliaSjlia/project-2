@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import Button from "../ui/Button.jsx";
 import { learningDifficulties } from "../../data/learningDifficulties";
 import { getAvailableGroups, getSelectedGroupItems } from "../../utils/learningGroups";
 import { getLanguage } from "../../data/languages";
@@ -40,9 +42,13 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
 
   return (
     <section aria-label={`${title} auswählen`}>
-      <button type="button" onClick={difficulty === null ? onClose : backToDifficulties}>
-        ← Zurück
-      </button>
+      <Button
+        variant="text"
+        icon={<ArrowLeft />}
+        onClick={difficulty === null ? onClose : backToDifficulties}
+      >
+        Zurück
+      </Button>
       <h2>{title} · {language.label}</h2>
       {difficulty === null ? (
         <>

@@ -35,7 +35,7 @@ export default function LoginPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button type="submit" className="btn-primary" disabled={loading}>
+        <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? "Bitte warten..." : "Weiter"}
         </button>
       </form>
