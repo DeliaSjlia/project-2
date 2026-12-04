@@ -5,6 +5,7 @@ import CompletionSaveStatus from "./components/CompletionSaveStatus";
 import { useAuth } from "./hooks/useAuth.js";
 import useCompletionSaver from "./hooks/useCompletionSaver";
 import HomePage from "./pages/HomePage.jsx";
+import ExercisePage from "./pages/ExercisePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import PasswordPage from "./pages/PasswordPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -30,9 +31,14 @@ export default function App() {
           <Route
             path="/"
             element={
-              <HomePage
+              <HomePage userId={userId} authLoading={authLoading} />
+            }
+          />
+          <Route
+            path="/:language/:exercise"
+            element={
+              <ExercisePage
                 userId={userId}
-                authLoading={authLoading}
                 onRoundComplete={saving.onRoundComplete}
               />
             }
