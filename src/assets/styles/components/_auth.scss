@@ -70,3 +70,21 @@
 .auth-email a {
   text-decoration: underline;
 }
+
+.auth-mascot {
+  align-self: center;
+  inline-size: 160px;
+  block-size: 160px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 50%;
+}
+
+// The source image has wide white margins: scale it up so the bee fills the circle.
+.auth-mascot img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform: scale(1.5);
+}
