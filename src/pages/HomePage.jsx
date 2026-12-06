@@ -106,7 +106,7 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
                   <img className="illustration" src={sunflower} alt="" aria-hidden="true" />{" "}
                   Lückentext
                 </h3>
-                <p>Ergänze fehlende Wörter und übe im Kontext.</p>
+                <p>Lies zusammenhängende Texte und wähle die passenden Wörter für die Lücken.</p>
 
                 <button
                   type="button"

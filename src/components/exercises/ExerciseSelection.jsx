@@ -4,10 +4,10 @@ import Button from "../ui/Button.jsx";
 import { learningDifficulties } from "../../data/learningDifficulties";
 import { getAvailableGroups, getSelectedGroupItems } from "../../utils/learningGroups";
 import { getLanguage } from "../../data/languages";
-import { defaultHiraganaHelp } from "../../utils/japaneseReading";
+import { defaultHiraganaHelp, hasKanjiContent } from "../../utils/japaneseReading";
 import JapaneseReadingSettings from "./JapaneseReadingSettings";
 
-export default function ExerciseSelection({ title, items, groups, targetLanguage = "es", allowDirectionSelection = false, onClose, children }) {
+export default function ExerciseSelection({ title, items, groups, targetLanguage = "es", allowDirectionSelection = false, allowReadingSelection = true, difficultyDescriptions, onClose, children }) {
   const [difficulty, setDifficulty] = useState(null);
   const [selectedGroupIds, setSelectedGroupIds] = useState([]);
   const [session, setSession] = useState(null);
@@ -18,6 +18,10 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
   const difficultyGroups = availableGroups.filter((group) => group.difficulty === difficulty);
   const difficultyLabel = learningDifficulties.find((entry) => entry.id === difficulty)?.label;
   const selectedItems = getSelectedGroupItems(items, groups, difficulty, selectedGroupIds, targetLanguage);
+  const readingItems = selectedItems.length > 0
+    ? selectedItems
+    : getSelectedGroupItems(items, groups, difficulty, difficultyGroups.map((group) => group.id), targetLanguage);
+  const canShowHiragana = allowReadingSelection && targetLanguage === "ja" && readingItems.some(hasKanjiContent);
 
   function chooseDifficulty(id) {
     setDifficulty(id);
@@ -60,6 +64,7 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
                 <button type="button" disabled={count === 0} onClick={() => chooseDifficulty(entry.id)}>
                   {entry.label} ({count} Gruppen)
                 </button>
+                {difficultyDescriptions?.[entry.id] && <p>{difficultyDescriptions[entry.id]}</p>}
               </div>
             );
           })}
@@ -94,7 +99,7 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
               </label>
             </fieldset>
           )}
-          {targetLanguage === "ja" && (
+          {canShowHiragana && (
             <JapaneseReadingSettings checked={showHiragana} onChange={setShowHiragana} />
           )}
           <button type="button" onClick={() => setSelectedGroupIds(difficultyGroups.map((group) => group.id))}>
@@ -120,7 +125,7 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
           <button
             type="button"
             disabled={selectedItems.length === 0}
-            onClick={() => setSession({ items: selectedItems, settings: { showHiragana, direction } })}
+            onClick={() => setSession({ items: selectedItems, settings: { showHiragana: canShowHiragana && showHiragana, direction } })}
           >
             Übung starten
           </button>
