@@ -25,17 +25,18 @@ function getSolutionText(item) {
   return `${item.before}${space}${item.acceptedAnswers[0]}${item.after}`;
 }
 
-export default function FindMissingWordExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onClose, onRoundComplete }) {
+export default function FindMissingWordExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
   return (
-    <ExerciseSelection title="Lückentext" items={exercises} groups={groups} targetLanguage={targetLanguage} onClose={onClose}>
-      {(selectedItems, backToSelection, settings) => (
+    <ExerciseSelection title="Lückentext" exerciseType="missingWord" items={exercises} groups={groups} targetLanguage={targetLanguage}>
+      {(selectedItems, selectionHref, settings) => (
         <WrittenExercise
+          key={selectionHref}
           title="Lückentext"
           exerciseType="missingWord"
           targetLanguage={targetLanguage}
           showHiragana={settings.showHiragana}
           exercises={selectedItems}
-          onClose={backToSelection}
+          backTo={selectionHref}
           onRoundComplete={onRoundComplete}
           renderPrompt={renderPrompt}
           getSolutionText={getSolutionText}

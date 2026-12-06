@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import { learningDifficulties } from "../../data/learningDifficulties";
@@ -6,38 +6,43 @@ import { getAvailableGroups, getSelectedGroupItems } from "../../utils/learningG
 import { getLanguage } from "../../data/languages";
 import { defaultHiraganaHelp } from "../../utils/japaneseReading";
 import JapaneseReadingSettings from "./JapaneseReadingSettings";
+import { getExerciseHref, getExerciseSearch } from "../../utils/exerciseNavigation";
 
-export default function ExerciseSelection({ title, items, groups, targetLanguage = "es", allowDirectionSelection = false, onClose, children }) {
-  const [difficulty, setDifficulty] = useState(null);
-  const [selectedGroupIds, setSelectedGroupIds] = useState([]);
-  const [session, setSession] = useState(null);
-  const [showHiragana, setShowHiragana] = useState(false);
-  const [direction, setDirection] = useState("forward");
+export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, children }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedDifficulty = searchParams.get("difficulty");
+  const difficulty = learningDifficulties.some((entry) => entry.id === requestedDifficulty)
+    ? requestedDifficulty
+    : null;
   const language = getLanguage(targetLanguage);
   const availableGroups = getAvailableGroups(items, groups, targetLanguage);
   const difficultyGroups = availableGroups.filter((group) => group.difficulty === difficulty);
   const difficultyLabel = learningDifficulties.find((entry) => entry.id === difficulty)?.label;
+  const selectedGroupIds = searchParams.getAll("group")
+    .filter((id) => difficultyGroups.some((group) => group.id === id));
+  const showHiragana = targetLanguage === "ja" && (
+    searchParams.has("hiragana")
+      ? searchParams.get("hiragana") === "1"
+      : defaultHiraganaHelp(difficulty)
+  );
+  const direction = allowDirectionSelection && searchParams.get("direction") === "reverse"
+    ? "reverse"
+    : "forward";
+  const selection = { exerciseType, targetLanguage, difficulty, groupIds: selectedGroupIds, showHiragana, direction };
   const selectedItems = getSelectedGroupItems(items, groups, difficulty, selectedGroupIds, targetLanguage);
 
-  function chooseDifficulty(id) {
-    setDifficulty(id);
-    setSelectedGroupIds([]);
-    setShowHiragana(targetLanguage === "ja" && defaultHiraganaHelp(id));
+  function updateSelection(changes) {
+    setSearchParams(getExerciseSearch({ ...selection, ...changes }), { replace: true });
   }
 
   function toggleGroup(id) {
-    setSelectedGroupIds((previous) => previous.includes(id)
-      ? previous.filter((groupId) => groupId !== id)
-      : [...previous, id]);
+    updateSelection({ groupIds: selectedGroupIds.includes(id)
+      ? selectedGroupIds.filter((groupId) => groupId !== id)
+      : [...selectedGroupIds, id] });
   }
 
-  function backToDifficulties() {
-    setDifficulty(null);
-    setSelectedGroupIds([]);
-  }
-
-  if (session !== null) {
-    return children(session.items, () => setSession(null), session.settings);
+  if (searchParams.get("practice") === "1" && selectedItems.length > 0) {
+    return children(selectedItems, getExerciseHref(selection), { showHiragana, direction });
   }
 
   return (
@@ -45,7 +50,7 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
       <Button
         variant="text"
         icon={<ArrowLeft />}
-        onClick={difficulty === null ? onClose : backToDifficulties}
+        to={getExerciseHref({ exerciseType: difficulty === null ? undefined : exerciseType, targetLanguage })}
       >
         Zurück
       </Button>
@@ -57,9 +62,13 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
             const count = availableGroups.filter((group) => group.difficulty === entry.id).length;
             return (
               <div key={entry.id}>
-                <button type="button" disabled={count === 0} onClick={() => chooseDifficulty(entry.id)}>
+                <Button
+                  variant="plain"
+                  disabled={count === 0}
+                  to={getExerciseHref({ exerciseType, targetLanguage, difficulty: entry.id })}
+                >
                   {entry.label} ({count} Gruppen)
-                </button>
+                </Button>
               </div>
             );
           })}
@@ -78,7 +87,7 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
                   name="vocabulary-direction"
                   value="forward"
                   checked={direction === "forward"}
-                  onChange={() => setDirection("forward")}
+                  onChange={() => updateSelection({ direction: "forward" })}
                 />
                 Deutsch → {language.label}
               </label>
@@ -88,19 +97,19 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
                   name="vocabulary-direction"
                   value="reverse"
                   checked={direction === "reverse"}
-                  onChange={() => setDirection("reverse")}
+                  onChange={() => updateSelection({ direction: "reverse" })}
                 />
                 {language.label} → Deutsch
               </label>
             </fieldset>
           )}
           {targetLanguage === "ja" && (
-            <JapaneseReadingSettings checked={showHiragana} onChange={setShowHiragana} />
+            <JapaneseReadingSettings checked={showHiragana} onChange={(value) => updateSelection({ showHiragana: value })} />
           )}
-          <button type="button" onClick={() => setSelectedGroupIds(difficultyGroups.map((group) => group.id))}>
+          <button type="button" onClick={() => updateSelection({ groupIds: difficultyGroups.map((group) => group.id) })}>
             Alle Gruppen auswählen
           </button>
-          <button type="button" onClick={() => setSelectedGroupIds([])}>Auswahl aufheben</button>
+          <button type="button" onClick={() => updateSelection({ groupIds: [] })}>Auswahl aufheben</button>
           <fieldset>
             <legend>Themengruppen</legend>
             {difficultyGroups.map((group) => (
@@ -117,13 +126,12 @@ export default function ExerciseSelection({ title, items, groups, targetLanguage
             ))}
           </fieldset>
           <p>{selectedItems.length} Übungen ausgewählt</p>
-          <button
-            type="button"
+          <Button
             disabled={selectedItems.length === 0}
-            onClick={() => setSession({ items: selectedItems, settings: { showHiragana, direction } })}
+            to={getExerciseHref({ ...selection, practice: true })}
           >
             Übung starten
-          </button>
+          </Button>
         </>
       )}
     </section>

@@ -1,23 +1,26 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router";
+import Button from "../components/ui/Button.jsx";
 import LanguagePicker from "../components/LanguagePicker";
 import LearningDashboard from "../components/LearningDashboard";
 import VocabularyExercise from "../components/VocabularyExercise";
 import TranslationExercise from "../components/TranslationExercise";
 import FindMissingWordExercise from "../components/FindMissingWordExercise";
 import { mockExerciseContent } from "../data/mockExerciseContent";
+import { getLanguage } from "../data/languages";
+import { getExerciseHref } from "../utils/exerciseNavigation";
 import honeyPot from "../assets/illustrations/honey-pot.svg";
 import cherryBlossom from "../assets/illustrations/cherry-blossom.svg";
 import sunflower from "../assets/illustrations/sunflower.svg";
 
 export default function HomePage({ userId, authLoading, onRoundComplete }) {
-  const [activeExercise, setActiveExercise] = useState(null);
-  const [selectedLanguage, setSelectedLanguage] = useState("es");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedExercise = searchParams.get("exercise");
+  const activeExercise = ["vocabulary", "translation", "missingWord"].includes(requestedExercise)
+    ? requestedExercise
+    : null;
+  const selectedLanguage = getLanguage(searchParams.get("language")).code;
   const content = mockExerciseContent[selectedLanguage];
   const exerciseKey = `${selectedLanguage}:${userId ?? "guest"}`;
-
-  function closeExercise() {
-    setActiveExercise(null);
-  }
 
   return (
     <>
@@ -30,7 +33,6 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
           words={content.vocabulary}
           groups={content.groups}
           targetLanguage={selectedLanguage}
-          onClose={closeExercise}
           onRoundComplete={onRoundComplete}
         />
       ) : activeExercise === "translation" ? (
@@ -39,7 +41,6 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
           exercises={content.translations}
           groups={content.groups}
           targetLanguage={selectedLanguage}
-          onClose={closeExercise}
           onRoundComplete={onRoundComplete}
         />
       ) : activeExercise === "missingWord" ? (
@@ -48,7 +49,6 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
           exercises={content.missingWords}
           groups={content.groups}
           targetLanguage={selectedLanguage}
-          onClose={closeExercise}
           onRoundComplete={onRoundComplete}
         />
       ) : (
@@ -64,7 +64,10 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
           <section>
             <h2>Welche Sprache wartet auf dich?</h2>
 
-            <LanguagePicker value={selectedLanguage} onChange={setSelectedLanguage} />
+            <LanguagePicker
+              value={selectedLanguage}
+              onChange={(language) => setSearchParams({ language }, { replace: true })}
+            />
           </section>
 
           <section>
@@ -78,12 +81,11 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
                 </h3>
                 <p>Wiederhole bekannte Wörter und lerne neue dazu.</p>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveExercise("vocabulary")}
+                <Button
+                  to={getExerciseHref({ exerciseType: "vocabulary", targetLanguage: selectedLanguage })}
                 >
                   Vokabeln üben
-                </button>
+                </Button>
               </article>
 
               <article>
@@ -93,12 +95,11 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
                 </h3>
                 <p>Übersetze kurze Sätze in deine Zielsprache.</p>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveExercise("translation")}
+                <Button
+                  to={getExerciseHref({ exerciseType: "translation", targetLanguage: selectedLanguage })}
                 >
                   Übersetzung üben
-                </button>
+                </Button>
               </article>
 
               <article>
@@ -108,12 +109,11 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
                 </h3>
                 <p>Ergänze fehlende Wörter und übe im Kontext.</p>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveExercise("missingWord")}
+                <Button
+                  to={getExerciseHref({ exerciseType: "missingWord", targetLanguage: selectedLanguage })}
                 >
                   Lückentext üben
-                </button>
+                </Button>
               </article>
             </div>
           </section>

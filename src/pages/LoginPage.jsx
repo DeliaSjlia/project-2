@@ -1,3 +1,4 @@
+import Button from "../components/ui/Button.jsx";
 import { useLocation, useNavigate } from "react-router";
 import { useEmailStep } from "../hooks/useEmailStep.js";
 
@@ -35,9 +36,9 @@ export default function LoginPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? "Bitte warten..." : "Weiter"}
-        </button>
+        <Button type="submit" loading={loading}>
+          Weiter
+        </Button>
       </form>
     </section>
   );

@@ -1,3 +1,4 @@
+import Button from "../components/ui/Button.jsx";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import AuthEmail from "../components/AuthEmail.jsx";
 import { useRegisterForm } from "../hooks/useRegisterForm.js";
@@ -73,9 +74,9 @@ export default function RegisterPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? "Bitte warten..." : "Konto erstellen"}
-        </button>
+        <Button type="submit" loading={loading}>
+          Konto erstellen
+        </Button>
       </form>
     </section>
   );
