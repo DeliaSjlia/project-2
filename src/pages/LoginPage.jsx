@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router";
 import { useEmailStep } from "../hooks/useEmailStep.js";
-import bee from "../assets/images/cartoon-bee-flying_1182198-1535.jpg";
+import AuthImage from "../components/AuthImage.jsx";
 
 export default function LoginPage() {
   const location = useLocation();
@@ -13,16 +13,14 @@ export default function LoginPage() {
     const result = await submit(event);
     if (!result) return;
 
-    const path = result === "existing" ? "/login/password" : "/register";
-    navigate(path, { state: { email: email.trim() } });
+    navigate(result.path, { state: { email: result.email } });
   }
 
   return (
-    <section className="auth-page">
+    <section className="auth-page auth-page--split">
+      <AuthImage />
+
       <form className="auth-form" onSubmit={handleSubmit}>
-        <div className="auth-mascot">
-          <img src={bee} alt="" width="740" height="740" />
-        </div>
         <h1>Anmelden oder Konto erstellen</h1>
 
         <label>

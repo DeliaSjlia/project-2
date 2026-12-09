@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import VocabularyExercise from "../components/VocabularyExercise";
 import TranslationExercise from "../components/TranslationExercise";
 import FindMissingWordExercise from "../components/FindMissingWordExercise";
 import { mockExerciseContent } from "../data/mockExerciseContent";
+import { saveSelectedLanguage } from "../utils/selectedLanguage.js";
 
 // URL segment → component and the content list it practises.
 const exercises = {
@@ -17,6 +19,11 @@ export default function ExercisePage({ userId, onRoundComplete }) {
   const content = mockExerciseContent[language];
   const config = exercises[exercise];
 
+  // An exercise opened by link also sets the language shown on the start page.
+  useEffect(() => {
+    saveSelectedLanguage(language);
+  }, [language]);
+
   if (!content || !config) {
     return <Navigate to="/" replace />;
   }
@@ -24,7 +31,7 @@ export default function ExercisePage({ userId, onRoundComplete }) {
   const { Component, contentKey, itemsProp } = config;
 
   function closeExercise() {
-    navigate("/", { state: { language } });
+    navigate("/");
   }
 
   return (

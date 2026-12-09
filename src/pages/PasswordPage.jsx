@@ -1,5 +1,6 @@
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import AuthEmail from "../components/AuthEmail.jsx";
+import AuthImage from "../components/AuthImage.jsx";
 import { useLoginForm } from "../hooks/useLoginForm.js";
 
 export default function PasswordPage() {
@@ -20,7 +21,9 @@ export default function PasswordPage() {
   }
 
   return (
-    <section className="auth-page">
+    <section className="auth-page auth-page--split">
+      <AuthImage />
+
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Anmelden</h1>
 

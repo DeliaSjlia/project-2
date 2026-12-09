@@ -1,20 +1,21 @@
-import { useLocation, useNavigate, Link } from "react-router";
+import { useState } from "react";
+import { Link } from "react-router";
 import LanguagePicker from "../components/LanguagePicker";
 import LearningDashboard from "../components/LearningDashboard";
-import { mockExerciseContent } from "../data/mockExerciseContent";
+import {
+  loadSelectedLanguage,
+  saveSelectedLanguage,
+} from "../utils/selectedLanguage.js";
 import honeyPot from "../assets/illustrations/honey-pot.svg";
 import cherryBlossom from "../assets/illustrations/cherry-blossom.svg";
 import sunflower from "../assets/illustrations/sunflower.svg";
 
 export default function HomePage({ userId, authLoading }) {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const stateLanguage = location.state?.language;
-  const selectedLanguage = stateLanguage in mockExerciseContent ? stateLanguage : "es";
+  const [selectedLanguage, setSelectedLanguage] = useState(loadSelectedLanguage);
 
-  // Keep the choice in this history entry, so Back and "close exercise" restore it.
   function selectLanguage(language) {
-    navigate(".", { replace: true, state: { language } });
+    setSelectedLanguage(language);
+    saveSelectedLanguage(language);
   }
 
   return (
