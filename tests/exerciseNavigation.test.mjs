@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { getExerciseHref } from '../src/utils/exerciseNavigation.js';
 
@@ -10,7 +11,17 @@ let server;
 let HomePage;
 
 before(async () => {
-  server = await createServer({ server: { middlewareMode: true, hmr: false } });
+  const mockContentHook = fileURLToPath(new URL('./mocks/useExerciseContent.mock.js', import.meta.url));
+  server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    plugins: [{
+      name: 'mock-exercise-content',
+      enforce: 'pre',
+      resolveId(id) {
+        return id.endsWith('/hooks/useExerciseContent.js') ? mockContentHook : null;
+      },
+    }],
+  });
   ({ default: HomePage } = await server.ssrLoadModule('/src/pages/HomePage.jsx'));
 });
 

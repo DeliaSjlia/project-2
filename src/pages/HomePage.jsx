@@ -5,9 +5,9 @@ import LearningDashboard from "../components/LearningDashboard";
 import VocabularyExercise from "../components/VocabularyExercise";
 import TranslationExercise from "../components/TranslationExercise";
 import FindMissingWordExercise from "../components/FindMissingWordExercise";
-import { mockExerciseContent } from "../data/mockExerciseContent";
 import { getLanguage } from "../data/languages";
 import { getExerciseHref } from "../utils/exerciseNavigation";
+import useExerciseContent from "../hooks/useExerciseContent.js";
 import honeyPot from "../assets/illustrations/honey-pot.svg";
 import cherryBlossom from "../assets/illustrations/cherry-blossom.svg";
 import sunflower from "../assets/illustrations/sunflower.svg";
@@ -19,7 +19,10 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
     ? requestedExercise
     : null;
   const selectedLanguage = getLanguage(searchParams.get("language")).code;
-  const content = mockExerciseContent[selectedLanguage];
+  // The start page itself needs no exercise content: load it only for an exercise.
+  const { content, error: contentError, retry: retryContent } = useExerciseContent(
+    activeExercise ? selectedLanguage : null,
+  );
   const exerciseKey = `${selectedLanguage}:${userId ?? "guest"}`;
 
   return (
@@ -27,7 +30,18 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
       {activeExercise === null && (
         <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
       )}
-      {activeExercise === "vocabulary" ? (
+      {activeExercise !== null && content === null ? (
+        <section>
+          {contentError ? (
+            <>
+              <p role="alert">Die Übungen konnten nicht geladen werden.</p>
+              <Button onClick={retryContent}>Erneut versuchen</Button>
+            </>
+          ) : (
+            <p role="status">Übungen werden geladen …</p>
+          )}
+        </section>
+      ) : activeExercise === "vocabulary" ? (
         <VocabularyExercise
           key={exerciseKey}
           words={content.vocabulary}

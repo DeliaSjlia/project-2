@@ -1,6 +1,5 @@
 import WrittenExercise from "./exercises/WrittenExercise";
 import ExerciseSelection from "./exercises/ExerciseSelection";
-import { mockLearningGroups } from "../data/mockLearningGroups";
 import JapaneseReading from "./exercises/JapaneseReading";
 import { getMissingWordReading } from "../utils/japaneseReading";
 
@@ -25,7 +24,7 @@ function getSolutionText(item) {
   return `${item.before}${space}${item.acceptedAnswers[0]}${item.after}`;
 }
 
-export default function FindMissingWordExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
+export default function FindMissingWordExercise({ exercises = [], groups, targetLanguage = "es", onRoundComplete }) {
   return (
     <ExerciseSelection title="Lückentext" exerciseType="missingWord" items={exercises} groups={groups} targetLanguage={targetLanguage}>
       {(selectedItems, selectionHref, settings) => (
