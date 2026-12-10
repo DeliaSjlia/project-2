@@ -21,7 +21,6 @@ export default function LoginPage() {
     <section className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Anmelden oder Konto erstellen</h1>
-
         <label>
           E-Mail
           <input

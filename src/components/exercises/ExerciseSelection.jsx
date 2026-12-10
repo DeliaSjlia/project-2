@@ -4,11 +4,11 @@ import Button from "../ui/Button.jsx";
 import { learningDifficulties } from "../../data/learningDifficulties";
 import { getAvailableGroups, getSelectedGroupItems } from "../../utils/learningGroups";
 import { getLanguage } from "../../data/languages";
-import { defaultHiraganaHelp } from "../../utils/japaneseReading";
+import { defaultHiraganaHelp, hasKanjiContent } from "../../utils/japaneseReading";
 import JapaneseReadingSettings from "./JapaneseReadingSettings";
 import { getExerciseHref, getExerciseSearch } from "../../utils/exerciseNavigation";
 
-export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, children }) {
+export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, allowReadingSelection = true, difficultyDescriptions, children }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedDifficulty = searchParams.get("difficulty");
   const difficulty = learningDifficulties.some((entry) => entry.id === requestedDifficulty)
@@ -20,7 +20,7 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
   const difficultyLabel = learningDifficulties.find((entry) => entry.id === difficulty)?.label;
   const selectedGroupIds = searchParams.getAll("group")
     .filter((id) => difficultyGroups.some((group) => group.id === id));
-  const showHiragana = targetLanguage === "ja" && (
+  const requestedShowHiragana = targetLanguage === "ja" && (
     searchParams.has("hiragana")
       ? searchParams.get("hiragana") === "1"
       : defaultHiraganaHelp(difficulty)
@@ -28,8 +28,13 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
   const direction = allowDirectionSelection && searchParams.get("direction") === "reverse"
     ? "reverse"
     : "forward";
-  const selection = { exerciseType, targetLanguage, difficulty, groupIds: selectedGroupIds, showHiragana, direction };
   const selectedItems = getSelectedGroupItems(items, groups, difficulty, selectedGroupIds, targetLanguage);
+  const readingItems = selectedItems.length > 0
+    ? selectedItems
+    : getSelectedGroupItems(items, groups, difficulty, difficultyGroups.map((group) => group.id), targetLanguage);
+  const canShowHiragana = allowReadingSelection && targetLanguage === "ja" && readingItems.some(hasKanjiContent);
+  const showHiragana = allowReadingSelection && requestedShowHiragana;
+  const selection = { exerciseType, targetLanguage, difficulty, groupIds: selectedGroupIds, showHiragana, direction };
 
   function updateSelection(changes) {
     setSearchParams(getExerciseSearch({ ...selection, ...changes }), { replace: true });
@@ -69,6 +74,7 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
                 >
                   {entry.label} ({count} Gruppen)
                 </Button>
+                {difficultyDescriptions?.[entry.id] && <p>{difficultyDescriptions[entry.id]}</p>}
               </div>
             );
           })}
@@ -103,7 +109,7 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
               </label>
             </fieldset>
           )}
-          {targetLanguage === "ja" && (
+          {canShowHiragana && (
             <JapaneseReadingSettings checked={showHiragana} onChange={(value) => updateSelection({ showHiragana: value })} />
           )}
           <button type="button" onClick={() => updateSelection({ groupIds: difficultyGroups.map((group) => group.id) })}>
