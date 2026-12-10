@@ -75,12 +75,12 @@ function WrittenQuestion({ item, result, ignoreAccents, targetLanguage, showHira
   );
 }
 
-export default function WrittenExercise({ exercises, title, exerciseType, targetLanguage = "es", showHiragana = false, onClose, onRoundComplete, renderPrompt, getSolutionText = defaultSolutionText }) {
+export default function WrittenExercise({ exercises, title, exerciseType, targetLanguage = "es", showHiragana = false, backTo, onRoundComplete, renderPrompt, getSolutionText = defaultSolutionText }) {
   const round = useExerciseRound(exercises, { exerciseType, targetLanguage, onRoundComplete });
   const [ignoreAccents, setIgnoreAccents] = useState(true);
 
   return (
-    <ExerciseFrame title={title} round={round} onClose={onClose}>
+    <ExerciseFrame title={title} round={round} backTo={backTo}>
       {round.currentItem && (
         <>
           {targetLanguage !== "ja" && (

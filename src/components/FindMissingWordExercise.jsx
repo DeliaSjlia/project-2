@@ -92,10 +92,10 @@ function ClozeQuestion({ item, result, targetLanguage, recordAnswer, next, isLas
   );
 }
 
-function ClozeRound({ exercises, targetLanguage, onClose, onRoundComplete }) {
+function ClozeRound({ exercises, targetLanguage, backTo, onRoundComplete }) {
   const round = useExerciseRound(exercises, { exerciseType: "missingWord", targetLanguage, onRoundComplete });
   return (
-    <ExerciseFrame title="Lückentext" round={round} onClose={onClose}>
+    <ExerciseFrame title="Lückentext" round={round} backTo={backTo}>
       {round.currentItem && (
         <ClozeQuestion
           key={`${round.roundNumber}:${round.currentIndex}`}
@@ -111,26 +111,27 @@ function ClozeRound({ exercises, targetLanguage, onClose, onRoundComplete }) {
   );
 }
 
-export default function FindMissingWordExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onClose, onRoundComplete }) {
+export default function FindMissingWordExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
   return (
     <ExerciseSelection
       title="Lückentext"
+      exerciseType="missingWord"
       items={exercises}
       groups={groups}
       targetLanguage={targetLanguage}
       allowReadingSelection={false}
-      onClose={onClose}
       difficultyDescriptions={{
         beginner: `Kurze Texte mit 3 Lücken und je 2 einfachen Wörtern zur Auswahl.${targetLanguage === "ja" ? " Ohne Kanji – nur Hiragana und Katakana." : ""}`,
         medium: "Längere Texte mit 4 Lücken und je 3 Wörtern zur Auswahl.",
         hard: "Anspruchsvolle Texte mit 6 Lücken und je 4 ähnlichen Wörtern oder Wortformen zur Auswahl.",
       }}
     >
-      {(selectedItems, backToSelection) => (
+      {(selectedItems, selectionHref) => (
         <ClozeRound
+          key={selectionHref}
           targetLanguage={targetLanguage}
           exercises={selectedItems}
-          onClose={backToSelection}
+          backTo={selectionHref}
           onRoundComplete={onRoundComplete}
         />
       )}

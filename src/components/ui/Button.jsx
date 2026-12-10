@@ -1,15 +1,20 @@
+import { Link } from "react-router";
+
 /**
- * @param {import('react').ComponentPropsWithRef<'button'> & {
- *   variant?: 'primary' | 'secondary' | 'text' | 'ghost',
+ * @param {(import('react').ComponentPropsWithRef<'button'> |
+ *   import('react').ComponentPropsWithRef<'a'> |
+ *   import('react').ComponentPropsWithRef<typeof Link>) & {
+ *   variant?: 'filled' | 'ghost' | 'plain' | 'text',
  *   size?: 'sm' | 'md' | 'lg',
  *   icon?: import('react').ReactNode,
  *   iconPosition?: 'start' | 'end',
  *   iconOnly?: boolean,
  *   loading?: boolean,
+ *   disabled?: boolean,
  * }} props
  */
 export default function Button({
-  variant = "primary",
+  variant = "filled",
   size = "md",
   icon,
   iconPosition = "start",
@@ -17,10 +22,29 @@ export default function Button({
   loading = false,
   disabled = false,
   type = "button",
+  href,
+  to,
+  state,
+  onClick,
   className = "",
   children,
   ...props
 }) {
+  const isLink = href != null || to != null;
+  const isDisabled = disabled || loading;
+  const Tag = isLink ? (to != null && !isDisabled ? Link : "a") : "button";
+  const elementProps = isLink
+    ? {
+        ...(to != null && !isDisabled
+          ? { to, state }
+          : { href: isDisabled ? undefined : href }),
+        role: isDisabled ? "link" : props.role,
+        "aria-disabled": isDisabled || props["aria-disabled"],
+        tabIndex: isDisabled ? -1 : props.tabIndex,
+        onClick: isDisabled ? (event) => event.preventDefault() : onClick,
+      }
+    : { type, disabled: isDisabled, onClick };
+
   if (iconOnly && (icon == null || icon === false)) {
     throw new Error("An icon-only Button requires an icon.");
   }
@@ -54,11 +78,10 @@ export default function Button({
     ) : null;
 
   return (
-    <button
+    <Tag
       {...props}
-      type={type}
+      {...elementProps}
       className={classes}
-      disabled={disabled || loading}
       aria-busy={loading || props["aria-busy"]}
     >
       {(iconOnly || iconPosition === "start") && iconElement}
@@ -67,6 +90,6 @@ export default function Button({
       )}
       {!iconOnly && iconPosition === "end" && iconElement}
       {loading && <span className="btn__spinner" aria-hidden="true" />}
-    </button>
+    </Tag>
   );
 }
