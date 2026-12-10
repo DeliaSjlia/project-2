@@ -1,6 +1,5 @@
 import { Navigate, useLocation, useNavigate } from "react-router";
 import AuthEmail from "../components/AuthEmail.jsx";
-import AuthImage from "../components/AuthImage.jsx";
 import { useRegisterForm } from "../hooks/useRegisterForm.js";
 
 export default function RegisterPage() {
@@ -31,9 +30,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="auth-page auth-page--split">
-      <AuthImage />
-
+    <section className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Konto erstellen</h1>
 

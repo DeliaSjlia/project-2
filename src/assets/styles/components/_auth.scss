@@ -70,34 +70,3 @@
 .auth-email a {
   text-decoration: underline;
 }
-
-// Login layout: photo and form side by side on wide screens,
-// photo as a short band above the form on narrow ones.
-.auth-page--split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  justify-items: center;
-}
-
-.auth-image {
-  display: block;
-  inline-size: 100%;
-  block-size: 160px;
-  object-fit: cover;
-  // The bee sits in the upper right of the photo: keep it in view when cropped.
-  object-position: 85% 30%;
-  border-radius: var(--radius);
-}
-
-@media (min-width: 800px) {
-  .auth-page--split {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 64px;
-    align-items: center;
-  }
-
-  .auth-image {
-    block-size: clamp(360px, 70vh, 620px);
-  }
-}

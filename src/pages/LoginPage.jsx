@@ -1,6 +1,5 @@
 import { useLocation, useNavigate } from "react-router";
 import { useEmailStep } from "../hooks/useEmailStep.js";
-import AuthImage from "../components/AuthImage.jsx";
 
 export default function LoginPage() {
   const location = useLocation();
@@ -17,9 +16,7 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="auth-page auth-page--split">
-      <AuthImage />
-
+    <section className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Anmelden oder Konto erstellen</h1>
 
