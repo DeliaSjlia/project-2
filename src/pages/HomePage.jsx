@@ -1,16 +1,16 @@
 import { useSearchParams } from "react-router";
-import Button from "../components/ui/Button.jsx";
+import ExerciseCard from "../components/ExerciseCard";
+import Teaser from "../components/Teaser";
 import LanguagePicker from "../components/LanguagePicker";
 import LearningDashboard from "../components/LearningDashboard";
 import VocabularyExercise from "../components/VocabularyExercise";
 import TranslationExercise from "../components/TranslationExercise";
 import FindMissingWordExercise from "../components/FindMissingWordExercise";
 import { mockExerciseContent } from "../data/mockExerciseContent";
+import { exerciseCards } from "../data/exerciseCards";
 import { getLanguage } from "../data/languages";
 import { getExerciseHref } from "../utils/exerciseNavigation";
-import honeyPot from "../assets/illustrations/honey-pot.svg";
-import cherryBlossom from "../assets/illustrations/cherry-blossom.svg";
-import sunflower from "../assets/illustrations/sunflower.svg";
+import styles from "./HomePage.module.css";
 
 export default function HomePage({ userId, authLoading, onRoundComplete }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -52,8 +52,8 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
           onRoundComplete={onRoundComplete}
         />
       ) : (
-        <>
-          <section>
+        <div className={styles.content}>
+          <section className={styles.section}>
             <h1>Sprich wie ein Einheimischer.</h1>
             <p>
               Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen
@@ -61,7 +61,7 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
             </p>
           </section>
 
-          <section>
+          <section className={styles.section}>
             <h2>Welche Sprache wartet auf dich?</h2>
 
             <LanguagePicker
@@ -70,69 +70,31 @@ export default function HomePage({ userId, authLoading, onRoundComplete }) {
             />
           </section>
 
-          <section>
+          <section className={styles.section}>
             <h2>Was möchtest du heute üben?</h2>
 
-            <div className="cards">
-              <article>
-                <h3>
-                  <img className="illustration" src={honeyPot} alt="" aria-hidden="true" />{" "}
-                  Vokabeln
-                </h3>
-                <p>Wiederhole bekannte Wörter und lerne neue dazu.</p>
-
-                <Button
-                  to={getExerciseHref({ exerciseType: "vocabulary", targetLanguage: selectedLanguage })}
-                >
-                  Vokabeln üben
-                </Button>
-              </article>
-
-              <article>
-                <h3>
-                  <img className="illustration" src={cherryBlossom} alt="" aria-hidden="true" />{" "}
-                  Übersetzung
-                </h3>
-                <p>Übersetze kurze Sätze in deine Zielsprache.</p>
-
-                <Button
-                  to={getExerciseHref({ exerciseType: "translation", targetLanguage: selectedLanguage })}
-                >
-                  Übersetzung üben
-                </Button>
-              </article>
-
-              <article>
-                <h3>
-                  <img className="illustration" src={sunflower} alt="" aria-hidden="true" />{" "}
-                  Lückentext
-                </h3>
-                <p>Lies zusammenhängende Texte und wähle die passenden Wörter für die Lücken.</p>
-
-                <Button
-                  to={getExerciseHref({ exerciseType: "missingWord", targetLanguage: selectedLanguage })}
-                >
-                  Lückentext üben
-                </Button>
-              </article>
+            <div className="c-card-grid">
+              {exerciseCards.map(({ id, ...card }) => (
+                <ExerciseCard
+                  key={id}
+                  {...card}
+                  to={getExerciseHref({ exerciseType: id, targetLanguage: selectedLanguage })}
+                />
+              ))}
             </div>
           </section>
 
-          <section>
-            <h2>Mit kleinen Schritten zum Ziel</h2>
-            <p>
-              Eine kurze Lektion am Morgen, ein paar neue Wörter in der
-              Mittagspause: Du bestimmst, wann und wie du lernst.
-            </p>
-          </section>
-
-          <section>
-            <h2>Deine Reise beginnt heute.</h2>
-            <p>
-              Erstelle dein Konto und starte direkt mit der ersten Lektion.
-            </p>
-          </section>
-        </>
+          <div className="c-card-grid">
+            <Teaser
+              title="Mit kleinen Schritten zum Ziel"
+              description="Eine kurze Lektion am Morgen, ein paar neue Wörter in der Mittagspause: Du bestimmst, wann und wie du lernst."
+            />
+            <Teaser
+              title="Deine Reise beginnt heute."
+              description="Erstelle dein Konto und starte direkt mit der ersten Lektion."
+            />
+          </div>
+        </div>
       )}
     </>
   );
