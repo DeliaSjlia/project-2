@@ -2,16 +2,18 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { createServer } from 'vite';
 import { getExerciseHref } from '../src/utils/exerciseNavigation.js';
 
 let server;
 let HomePage;
+let ExercisePage;
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false } });
   ({ default: HomePage } = await server.ssrLoadModule('/src/pages/HomePage.jsx'));
+  ({ default: ExercisePage } = await server.ssrLoadModule('/src/pages/ExercisePage.jsx'));
 });
 
 after(async () => {
@@ -19,8 +21,11 @@ after(async () => {
 });
 
 function render(url) {
+  // The same routes as in App.jsx.
   return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] },
-    createElement(HomePage)));
+    createElement(Routes, null,
+      createElement(Route, { path: '/', element: createElement(HomePage) }),
+      createElement(Route, { path: '/:language/:exercise', element: createElement(ExercisePage) }))));
 }
 
 function backHref(html) {
@@ -32,10 +37,22 @@ function backHref(html) {
   return href.replaceAll('&amp;', '&');
 }
 
-test('exercise entry points are real navigation links', () => {
-  const html = render('/?language=it');
-  for (const exercise of ['vocabulary', 'translation', 'missingWord']) {
-    assert.ok(html.includes(`href="/?language=it&amp;exercise=${exercise}"`));
+test('exercise entry points are real navigation links in the saved language', () => {
+  const saved = new Map([['selectedLanguage', 'it']]);
+  globalThis.localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
+  try {
+    const html = render('/');
+    for (const segment of ['vocabulary', 'translation', 'missing-word']) {
+      assert.ok(html.includes(`href="/it/${segment}"`), segment);
+    }
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('an unknown language or exercise leads back to the start page', () => {
+  for (const url of ['/xx/vocabulary', '/es/unknown']) {
+    assert.doesNotMatch(render(url), /Wähle eine Schwierigkeit/);
   }
 });
 
@@ -63,7 +80,7 @@ test('back links navigate round to groups to difficulties to home for every exer
       const difficulties = render(backHref(groups));
       assert.match(difficulties, /Wähle eine Schwierigkeit/);
       const homeHref = backHref(difficulties);
-      assert.equal(new URL(homeHref, 'https://example.test').searchParams.get('language'), targetLanguage);
+      assert.equal(homeHref, '/');
       const home = render(homeHref);
       assert.match(home, /Welche Sprache wartet auf dich/);
       assert.doesNotMatch(home, /btn__label">Zurück/);

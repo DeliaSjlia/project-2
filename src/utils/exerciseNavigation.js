@@ -1,14 +1,23 @@
+// Exercise type → URL segment: /:language/:segment, e.g. /es/missing-word.
+export const exerciseSegments = {
+  vocabulary: "vocabulary",
+  translation: "translation",
+  missingWord: "missing-word",
+};
+
+export function getExerciseType(segment) {
+  return Object.keys(exerciseSegments).find((type) => exerciseSegments[type] === segment) ?? null;
+}
+
+// The selection inside an exercise (difficulty, groups, settings) lives in the query string.
 export function getExerciseSearch({
-  targetLanguage = "es",
-  exerciseType,
   difficulty,
   groupIds = [],
   practice = false,
   showHiragana,
   direction,
 }) {
-  const search = new URLSearchParams({ language: targetLanguage });
-  if (exerciseType) search.set("exercise", exerciseType);
+  const search = new URLSearchParams();
   if (difficulty) {
     search.set("difficulty", difficulty);
     for (const id of groupIds) search.append("group", id);
@@ -19,6 +28,9 @@ export function getExerciseSearch({
   return search;
 }
 
-export function getExerciseHref(selection) {
-  return `/?${getExerciseSearch(selection)}`;
+// Without an exercise type the link leads back to the start page.
+export function getExerciseHref({ targetLanguage = "es", exerciseType, ...selection }) {
+  if (!exerciseType) return "/";
+  const search = getExerciseSearch(selection).toString();
+  return `/${targetLanguage}/${exerciseSegments[exerciseType]}${search ? `?${search}` : ""}`;
 }
