@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import ExerciseCard from "../components/ExerciseCard";
+import Teaser from "../components/Teaser";
 import LanguagePicker from "../components/LanguagePicker";
 import LearningDashboard from "../components/LearningDashboard";
+import { exerciseCards } from "../data/exerciseCards";
+import { getExerciseHref } from "../utils/exerciseNavigation";
 import {
   loadSelectedLanguage,
   saveSelectedLanguage,
 } from "../utils/selectedLanguage.js";
-import honeyPot from "../assets/illustrations/honey-pot.svg";
-import cherryBlossom from "../assets/illustrations/cherry-blossom.svg";
-import sunflower from "../assets/illustrations/sunflower.svg";
+import styles from "./HomePage.module.css";
 
 export default function HomePage({ userId, authLoading }) {
   const [selectedLanguage, setSelectedLanguage] = useState(loadSelectedLanguage);
@@ -21,76 +22,46 @@ export default function HomePage({ userId, authLoading }) {
   return (
     <>
       <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
-      <section>
-        <h1>Sprich wie ein Einheimischer.</h1>
-        <p>
-          Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen
-          in nur 15 Minuten täglich.
-        </p>
-      </section>
+      <div className={styles.content}>
+        <section className={styles.section}>
+          <h1>Sprich wie ein Einheimischer.</h1>
+          <p>
+            Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen
+            in nur 15 Minuten täglich.
+          </p>
+        </section>
 
-      <section>
-        <h2>Welche Sprache wartet auf dich?</h2>
+        <section className={styles.section}>
+          <h2>Welche Sprache wartet auf dich?</h2>
 
-        <LanguagePicker value={selectedLanguage} onChange={selectLanguage} />
-      </section>
+          <LanguagePicker value={selectedLanguage} onChange={selectLanguage} />
+        </section>
 
-      <section>
-        <h2>Was möchtest du heute üben?</h2>
+        <section className={styles.section}>
+          <h2>Was möchtest du heute üben?</h2>
 
-        <div className="cards">
-          <article>
-            <h3>
-              <img className="illustration" src={honeyPot} alt="" aria-hidden="true" />{" "}
-              Vokabeln
-            </h3>
-            <p>Wiederhole bekannte Wörter und lerne neue dazu.</p>
+          <div className="c-card-grid">
+            {exerciseCards.map(({ id, ...card }) => (
+              <ExerciseCard
+                key={id}
+                {...card}
+                to={getExerciseHref({ exerciseType: id, targetLanguage: selectedLanguage })}
+              />
+            ))}
+          </div>
+        </section>
 
-            <Link to={`/${selectedLanguage}/vocabulary`}>
-              Vokabeln üben
-            </Link>
-          </article>
-
-          <article>
-            <h3>
-              <img className="illustration" src={cherryBlossom} alt="" aria-hidden="true" />{" "}
-              Übersetzung
-            </h3>
-            <p>Übersetze kurze Sätze in deine Zielsprache.</p>
-
-            <Link to={`/${selectedLanguage}/translation`}>
-              Übersetzung üben
-            </Link>
-          </article>
-
-          <article>
-            <h3>
-              <img className="illustration" src={sunflower} alt="" aria-hidden="true" />{" "}
-              Lückentext
-            </h3>
-            <p>Ergänze fehlende Wörter und übe im Kontext.</p>
-
-            <Link to={`/${selectedLanguage}/missing-word`}>
-              Lückentext üben
-            </Link>
-          </article>
+        <div className="c-card-grid">
+          <Teaser
+            title="Mit kleinen Schritten zum Ziel"
+            description="Eine kurze Lektion am Morgen, ein paar neue Wörter in der Mittagspause: Du bestimmst, wann und wie du lernst."
+          />
+          <Teaser
+            title="Deine Reise beginnt heute."
+            description="Erstelle dein Konto und starte direkt mit der ersten Lektion."
+          />
         </div>
-      </section>
-
-      <section>
-        <h2>Mit kleinen Schritten zum Ziel</h2>
-        <p>
-          Eine kurze Lektion am Morgen, ein paar neue Wörter in der
-          Mittagspause: Du bestimmst, wann und wie du lernst.
-        </p>
-      </section>
-
-      <section>
-        <h2>Deine Reise beginnt heute.</h2>
-        <p>
-          Erstelle dein Konto und starte direkt mit der ersten Lektion.
-        </p>
-      </section>
+      </div>
     </>
   );
 }

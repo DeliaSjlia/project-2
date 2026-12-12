@@ -14,17 +14,18 @@ function renderPrompt({ item, input, inputId, targetLanguage }) {
   );
 }
 
-export default function TranslationExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onClose, onRoundComplete }) {
+export default function TranslationExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
   return (
-    <ExerciseSelection title="Übersetzung" items={exercises} groups={groups} targetLanguage={targetLanguage} onClose={onClose}>
-      {(selectedItems, backToSelection, settings) => (
+    <ExerciseSelection title="Übersetzung" exerciseType="translation" items={exercises} groups={groups} targetLanguage={targetLanguage}>
+      {(selectedItems, selectionHref, settings) => (
         <WrittenExercise
+          key={selectionHref}
           title="Übersetzung"
           exerciseType="translation"
           targetLanguage={targetLanguage}
           showHiragana={settings.showHiragana}
           exercises={selectedItems}
-          onClose={backToSelection}
+          backTo={selectionHref}
           onRoundComplete={onRoundComplete}
           renderPrompt={renderPrompt}
         />

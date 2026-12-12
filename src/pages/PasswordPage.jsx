@@ -1,3 +1,4 @@
+import Button from "../components/ui/Button.jsx";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import AuthEmail from "../components/AuthEmail.jsx";
 import { useLoginForm } from "../hooks/useLoginForm.js";
@@ -40,9 +41,9 @@ export default function PasswordPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? "Bitte warten..." : "Anmelden"}
-        </button>
+        <Button type="submit" loading={loading}>
+          Anmelden
+        </Button>
 
         <div className="auth-links">
           <Link to="/forgot-password" state={{ email }}>

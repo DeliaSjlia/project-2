@@ -47,7 +47,7 @@ export default function Header() {
         <a href="#">Sprachen</a>
         <a href="#">Kurse</a>
         <Button
-          variant="ghost"
+          variant="plain"
           className="theme-toggle"
           iconOnly
           icon={<img src={theme === "light" ? moon : sun} alt="" />}
@@ -63,13 +63,13 @@ export default function Header() {
               <span>{user.displayName || user.email}</span>
             </span>
 
-            <Button variant="secondary" onClick={handleLogOut}>
+            <Button variant="ghost" onClick={handleLogOut}>
               Abmelden
             </Button>
           </>
         ) : (
-          <Link to="/login" className="btn btn-primary">
-            Anmelden
+          <Link to="/login" className="btn btn-filled btn--md">
+            <span className="btn__label">Anmelden</span>
           </Link>
         )}
       </nav>
