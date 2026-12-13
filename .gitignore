@@ -23,9 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 
-# Firebase: service account keys and local import settings
+# Firebase: service account keys and local settings of the content scripts
 *service-account*.json
 *serviceAccount*.json
 *-firebase-adminsdk-*.json
-.env.seed.local
+.env.content.local
 .firebase/

@@ -1,0 +1,715 @@
+{
+  "learningGroups": [
+    {
+      "difficulty": "beginner",
+      "id": "es-beginner-food",
+      "order": 1,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "title": "Essen und Trinken"
+    },
+    {
+      "difficulty": "beginner",
+      "id": "es-beginner-greetings",
+      "order": 0,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "title": "Begrüßungen"
+    },
+    {
+      "difficulty": "hard",
+      "id": "es-hard-opinions",
+      "order": 4,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "title": "Meinungen ausdrücken"
+    },
+    {
+      "difficulty": "medium",
+      "id": "es-medium-travel",
+      "order": 2,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "title": "Unterwegs"
+    },
+    {
+      "difficulty": "beginner",
+      "id": "it-beginner-food",
+      "order": 1,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "title": "Essen und Trinken"
+    },
+    {
+      "difficulty": "beginner",
+      "id": "it-beginner-greetings",
+      "order": 0,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "title": "Begrüßungen"
+    },
+    {
+      "difficulty": "hard",
+      "id": "it-hard-opinions",
+      "order": 4,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "title": "Meinungen ausdrücken"
+    },
+    {
+      "difficulty": "medium",
+      "id": "it-medium-travel",
+      "order": 2,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "title": "Unterwegs"
+    },
+    {
+      "difficulty": "beginner",
+      "id": "ja-beginner-food",
+      "order": 1,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "title": "Essen und Trinken"
+    },
+    {
+      "difficulty": "beginner",
+      "id": "ja-beginner-greetings",
+      "order": 0,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "title": "Begrüßungen und Vorstellung"
+    },
+    {
+      "difficulty": "hard",
+      "id": "ja-hard-hypotheticals",
+      "order": 5,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "title": "Wünsche und Möglichkeiten"
+    },
+    {
+      "difficulty": "medium",
+      "id": "ja-medium-travel",
+      "order": 2,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "title": "Unterwegs"
+    }
+  ],
+  "exerciseItems": [
+    {
+      "groupId": "es-beginner-greetings",
+      "id": "es-001",
+      "order": 0,
+      "sourceLanguage": "de",
+      "sourceText": "Guten Morgen",
+      "targetLanguage": "es",
+      "targetText": "Buenos días",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-beginner-greetings",
+      "id": "es-002",
+      "order": 1,
+      "sourceLanguage": "de",
+      "sourceText": "Danke",
+      "targetLanguage": "es",
+      "targetText": "Gracias",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-beginner-greetings",
+      "id": "es-003",
+      "order": 2,
+      "sourceLanguage": "de",
+      "sourceText": "Bitte (bei einer Bitte)",
+      "targetLanguage": "es",
+      "targetText": "Por favor",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-beginner-greetings",
+      "id": "es-004",
+      "order": 3,
+      "sourceLanguage": "de",
+      "sourceText": "Auf Wiedersehen",
+      "targetLanguage": "es",
+      "targetText": "Adiós",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-beginner-greetings",
+      "id": "es-005",
+      "order": 4,
+      "sourceLanguage": "de",
+      "sourceText": "Wie geht es dir?",
+      "targetLanguage": "es",
+      "targetText": "¿Cómo estás?",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-beginner-food",
+      "id": "es-006",
+      "order": 5,
+      "sourceLanguage": "de",
+      "sourceText": "das Wasser",
+      "targetLanguage": "es",
+      "targetText": "el agua",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-beginner-food",
+      "id": "es-007",
+      "order": 6,
+      "sourceLanguage": "de",
+      "sourceText": "das Brot",
+      "targetLanguage": "es",
+      "targetText": "el pan",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-medium-travel",
+      "id": "es-008",
+      "order": 7,
+      "sourceLanguage": "de",
+      "sourceText": "die Fahrkarte",
+      "targetLanguage": "es",
+      "targetText": "el billete",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "es-hard-opinions",
+      "id": "es-012",
+      "order": 11,
+      "sourceLanguage": "de",
+      "sourceText": "jedoch",
+      "targetLanguage": "es",
+      "targetText": "sin embargo",
+      "type": "vocabulary"
+    },
+    {
+      "acceptedAnswers": [
+        "stai"
+      ],
+      "after": "?",
+      "before": "Come",
+      "groupId": "it-beginner-greetings",
+      "hint": "Wie geht es dir?",
+      "id": "it-m-001",
+      "order": 0,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "acqua"
+      ],
+      "after": ".",
+      "before": "Vorrei",
+      "groupId": "it-beginner-food",
+      "hint": "Ich möchte Wasser.",
+      "id": "it-m-003",
+      "order": 2,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "stazione"
+      ],
+      "after": "?",
+      "before": "Dov’è la",
+      "groupId": "it-medium-travel",
+      "hint": "Wo ist der Bahnhof?",
+      "id": "it-m-005",
+      "order": 4,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "sia"
+      ],
+      "after": " facile.",
+      "before": "Non credo che",
+      "groupId": "it-hard-opinions",
+      "hint": "Ich glaube nicht, dass es einfach ist.",
+      "id": "it-m-009",
+      "order": 8,
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "Buongiorno"
+      ],
+      "groupId": "it-beginner-greetings",
+      "id": "it-t-001",
+      "order": 0,
+      "prompt": "Guten Morgen.",
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "Vorrei acqua",
+        "Vorrei dell’acqua",
+        "Vorrei dell'acqua"
+      ],
+      "groupId": "it-beginner-food",
+      "id": "it-t-003",
+      "order": 2,
+      "prompt": "Ich möchte Wasser.",
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "Dov’è la stazione?",
+        "Dov'è la stazione?",
+        "Dove si trova la stazione?"
+      ],
+      "groupId": "it-medium-travel",
+      "id": "it-t-005",
+      "order": 4,
+      "prompt": "Wo ist der Bahnhof?",
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "Non credo che sia facile",
+        "Non penso che sia facile"
+      ],
+      "groupId": "it-hard-opinions",
+      "id": "it-t-009",
+      "order": 8,
+      "prompt": "Ich glaube nicht, dass es einfach ist.",
+      "sourceLanguage": "de",
+      "targetLanguage": "it",
+      "type": "translation"
+    },
+    {
+      "groupId": "it-beginner-greetings",
+      "id": "it-v-001",
+      "order": 0,
+      "sourceLanguage": "de",
+      "sourceText": "Guten Morgen",
+      "targetLanguage": "it",
+      "targetText": "Buongiorno",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "it-beginner-food",
+      "id": "it-v-003",
+      "order": 2,
+      "sourceLanguage": "de",
+      "sourceText": "das Wasser",
+      "targetLanguage": "it",
+      "targetText": "l’acqua",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "it-medium-travel",
+      "id": "it-v-005",
+      "order": 4,
+      "sourceLanguage": "de",
+      "sourceText": "der Bahnhof",
+      "targetLanguage": "it",
+      "targetText": "la stazione",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "it-hard-opinions",
+      "id": "it-v-009",
+      "order": 8,
+      "sourceLanguage": "de",
+      "sourceText": "jedoch",
+      "targetLanguage": "it",
+      "targetText": "tuttavia",
+      "type": "vocabulary"
+    },
+    {
+      "acceptedAnswers": [
+        "学生",
+        "がくせい"
+      ],
+      "acceptedRomaji": [
+        "gakusei"
+      ],
+      "after": "です。",
+      "before": "私は",
+      "groupId": "ja-beginner-greetings",
+      "hint": "Ich bin Student / Studentin.",
+      "hiragana": "わたしはがくせいです。",
+      "hiraganaAfter": "です。",
+      "hiraganaBefore": "わたしは",
+      "id": "ja-m-002",
+      "order": 1,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "水",
+        "みず"
+      ],
+      "acceptedRomaji": [
+        "mizu"
+      ],
+      "after": "をください。",
+      "before": "",
+      "groupId": "ja-beginner-food",
+      "hint": "Wasser, bitte.",
+      "hiragana": "みずをください。",
+      "hiraganaAfter": "をください。",
+      "hiraganaBefore": "",
+      "id": "ja-m-003",
+      "order": 2,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "コーヒー"
+      ],
+      "acceptedRomaji": [
+        "koohii",
+        "kōhī"
+      ],
+      "after": "をください。",
+      "before": "",
+      "groupId": "ja-beginner-food",
+      "hint": "Kaffee, bitte.",
+      "id": "ja-m-004",
+      "order": 3,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "どこ"
+      ],
+      "acceptedRomaji": [
+        "doko"
+      ],
+      "after": "ですか。",
+      "before": "駅は",
+      "groupId": "ja-medium-travel",
+      "hint": "Wo ist der Bahnhof?",
+      "hiragana": "えきはどこですか。",
+      "hiraganaAfter": "ですか。",
+      "hiraganaBefore": "えきは",
+      "id": "ja-m-005",
+      "order": 4,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "旅行",
+        "りょこう"
+      ],
+      "acceptedRomaji": [
+        "ryokou",
+        "ryokō"
+      ],
+      "after": "したいです。",
+      "before": "時間があれば、",
+      "groupId": "ja-hard-hypotheticals",
+      "hint": "Wenn ich Zeit habe, möchte ich reisen.",
+      "hiragana": "じかんがあれば、りょこうしたいです。",
+      "hiraganaAfter": "したいです。",
+      "hiraganaBefore": "じかんがあれば、",
+      "id": "ja-m-011",
+      "order": 10,
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "おはようございます"
+      ],
+      "acceptedRomaji": [
+        "ohayou gozaimasu",
+        "ohayō gozaimasu"
+      ],
+      "groupId": "ja-beginner-greetings",
+      "id": "ja-t-001",
+      "order": 0,
+      "prompt": "Guten Morgen (höflich).",
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "こんにちは"
+      ],
+      "acceptedRomaji": [
+        "konnichiwa",
+        "konnichiha"
+      ],
+      "groupId": "ja-beginner-greetings",
+      "id": "ja-t-002",
+      "order": 1,
+      "prompt": "Guten Tag.",
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "水をください",
+        "みずをください"
+      ],
+      "acceptedRomaji": [
+        "mizu o kudasai",
+        "mizu wo kudasai"
+      ],
+      "groupId": "ja-beginner-food",
+      "hiragana": "みずをください。",
+      "id": "ja-t-003",
+      "order": 2,
+      "prompt": "Wasser, bitte.",
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "駅はどこですか",
+        "えきはどこですか"
+      ],
+      "acceptedRomaji": [
+        "eki wa doko desu ka",
+        "eki ha doko desu ka"
+      ],
+      "groupId": "ja-medium-travel",
+      "hiragana": "えきはどこですか。",
+      "id": "ja-t-005",
+      "order": 4,
+      "prompt": "Wo ist der Bahnhof?",
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "時間があれば、旅行したいです",
+        "じかんがあれば、りょこうしたいです"
+      ],
+      "acceptedRomaji": [
+        "jikan ga areba ryokou shitai desu",
+        "jikan ga areba ryokō shitai desu"
+      ],
+      "groupId": "ja-hard-hypotheticals",
+      "hiragana": "じかんがあれば、りょこうしたいです。",
+      "id": "ja-t-011",
+      "order": 10,
+      "prompt": "Wenn ich Zeit habe, möchte ich reisen.",
+      "sourceLanguage": "de",
+      "targetLanguage": "ja",
+      "type": "translation"
+    },
+    {
+      "groupId": "ja-beginner-greetings",
+      "id": "ja-v-001",
+      "order": 0,
+      "sourceLanguage": "de",
+      "sourceText": "Guten Morgen (höflich)",
+      "targetLanguage": "ja",
+      "targetText": "おはようございます",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "ja-beginner-greetings",
+      "id": "ja-v-002",
+      "order": 1,
+      "sourceLanguage": "de",
+      "sourceText": "Guten Tag",
+      "targetLanguage": "ja",
+      "targetText": "こんにちは",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "ja-beginner-food",
+      "hiragana": "みず",
+      "id": "ja-v-003",
+      "order": 2,
+      "sourceLanguage": "de",
+      "sourceText": "Wasser",
+      "targetLanguage": "ja",
+      "targetText": "水",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "ja-medium-travel",
+      "hiragana": "えき",
+      "id": "ja-v-005",
+      "order": 4,
+      "sourceLanguage": "de",
+      "sourceText": "Bahnhof",
+      "targetLanguage": "ja",
+      "targetText": "駅",
+      "type": "vocabulary"
+    },
+    {
+      "groupId": "ja-hard-hypotheticals",
+      "hiragana": "かのうせい",
+      "id": "ja-v-011",
+      "order": 10,
+      "sourceLanguage": "de",
+      "sourceText": "Möglichkeit",
+      "targetLanguage": "ja",
+      "targetText": "可能性",
+      "type": "vocabulary"
+    },
+    {
+      "acceptedAnswers": [
+        "días"
+      ],
+      "after": ".",
+      "before": "Buenos",
+      "groupId": "es-beginner-greetings",
+      "hint": "Guten Morgen.",
+      "id": "missing-word-001",
+      "order": 0,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "agua"
+      ],
+      "after": ", por favor.",
+      "before": "Quiero",
+      "groupId": "es-beginner-food",
+      "hint": "Ich möchte Wasser, bitte.",
+      "id": "missing-word-003",
+      "order": 2,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "reserva"
+      ],
+      "after": ".",
+      "before": "Tengo una",
+      "groupId": "es-medium-travel",
+      "hint": "Ich habe eine Reservierung.",
+      "id": "missing-word-005",
+      "order": 4,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "sea"
+      ],
+      "after": " fácil.",
+      "before": "No creo que",
+      "groupId": "es-hard-opinions",
+      "hint": "Ich glaube nicht, dass es einfach ist.",
+      "id": "missing-word-009",
+      "order": 8,
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "missingWord"
+    },
+    {
+      "acceptedAnswers": [
+        "¿Cómo estás?",
+        "¿Cómo está usted?"
+      ],
+      "groupId": "es-beginner-greetings",
+      "id": "translation-002",
+      "order": 1,
+      "prompt": "Wie geht es dir?",
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "Quiero agua",
+        "Yo quiero agua"
+      ],
+      "groupId": "es-beginner-food",
+      "id": "translation-003",
+      "order": 2,
+      "prompt": "Ich möchte Wasser.",
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "Tengo una reserva",
+        "Yo tengo una reserva"
+      ],
+      "groupId": "es-medium-travel",
+      "id": "translation-005",
+      "order": 4,
+      "prompt": "Ich habe eine Reservierung.",
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "¿Dónde está la estación?",
+        "¿Dónde está la estación de tren?"
+      ],
+      "groupId": "es-medium-travel",
+      "id": "translation-006",
+      "order": 5,
+      "prompt": "Wo ist der Bahnhof?",
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "No creo que sea fácil",
+        "Yo no creo que sea fácil"
+      ],
+      "groupId": "es-hard-opinions",
+      "id": "translation-009",
+      "order": 8,
+      "prompt": "Ich glaube nicht, dass es einfach ist.",
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "translation"
+    },
+    {
+      "acceptedAnswers": [
+        "Es importante que escuchemos"
+      ],
+      "groupId": "es-hard-opinions",
+      "id": "translation-010",
+      "order": 9,
+      "prompt": "Es ist wichtig, dass wir zuhören.",
+      "sourceLanguage": "de",
+      "targetLanguage": "es",
+      "type": "translation"
+    }
+  ]
+}

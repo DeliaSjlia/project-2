@@ -1,58 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mockExerciseContent } from '../src/data/mockExerciseContent.js';
-import {
-  toExerciseContent,
-  toFirestoreDocuments,
-  validateExerciseContent,
-} from '../src/utils/exerciseContent.js';
+import { exerciseContent, fixtureBackup } from './fixtures/exerciseContent.js';
+import { findContentGaps, toExerciseContent, validateExerciseContent } from '../src/utils/exerciseContent.js';
 
-// What the app would receive from Firestore: { id, ...data }.
-function asEntries(documents) {
-  return documents.map(({ id, data }) => ({ id, ...data }));
-}
-
-function forLanguage(entries, language) {
-  return entries.filter((entry) => entry.targetLanguage === language);
-}
-
-test('the content that gets imported into Firestore is valid', () => {
-  assert.deepEqual(validateExerciseContent(mockExerciseContent), []);
+test('the test fixture is valid content', () => {
+  assert.deepEqual(validateExerciseContent(exerciseContent), []);
 });
 
-test('every item gets its type, languages and position from the source', () => {
-  const { items } = toFirestoreDocuments(mockExerciseContent);
-  const translation = items.find((item) => item.id === 'translation-002');
+test('items loaded from Firestore lose the storage fields type and order', () => {
+  const translation = exerciseContent.es.translations.find((item) => item.id === 'translation-002');
 
-  assert.deepEqual(translation.data, {
+  assert.deepEqual(translation, {
+    id: 'translation-002',
     groupId: 'es-beginner-greetings',
     prompt: 'Wie geht es dir?',
     acceptedAnswers: ['¿Cómo estás?', '¿Cómo está usted?'],
-    type: 'translation',
     sourceLanguage: 'de',
     targetLanguage: 'es',
-    order: 1,
   });
 });
 
-test('content loaded back from Firestore matches the source, whatever order Firestore returns', () => {
-  const { groups, items } = toFirestoreDocuments(mockExerciseContent);
+test('content is sorted by order, whatever order Firestore returns', () => {
+  const groups = fixtureBackup.learningGroups.filter((group) => group.targetLanguage === 'ja');
+  const items = fixtureBackup.exerciseItems.filter((item) => item.targetLanguage === 'ja');
+  const loaded = toExerciseContent([...groups].reverse(), [...items].reverse());
+  const idsByOrder = (entries) => [...entries].sort((a, b) => a.order - b.order).map((entry) => entry.id);
 
-  for (const [language, source] of Object.entries(mockExerciseContent)) {
-    const loaded = toExerciseContent(
-      forLanguage(asEntries(groups), language).reverse(),
-      forLanguage(asEntries(items), language).reverse(),
-    );
-
-    assert.deepEqual(loaded.groups, source.groups, `${language} groups`);
-    for (const list of ['vocabulary', 'translations', 'missingWords']) {
-      assert.deepEqual(
-        loaded[list].map(({ id, groupId }) => ({ id, groupId })),
-        source[list].map(({ id, groupId }) => ({ id, groupId })),
-        `${language} ${list}`,
-      );
-      assert.ok(loaded[list].every((item) => !('type' in item) && !('order' in item)));
-    }
+  assert.deepEqual(loaded.groups.map((group) => group.id), idsByOrder(groups));
+  assert.deepEqual(
+    loaded.vocabulary.map((item) => item.id),
+    idsByOrder(items.filter((item) => item.type === 'vocabulary')),
+  );
+  assert.equal(loaded.vocabulary[0].id, 'ja-v-001');
+  for (const list of ['vocabulary', 'translations', 'missingWords']) {
+    assert.ok(loaded[list].every((item) => !('type' in item) && !('order' in item)), list);
   }
 });
 
@@ -77,5 +58,65 @@ test('broken content is reported instead of imported', () => {
     'translation bad id!: invalid ID "bad id!"',
     'translation bad id!: missing acceptedAnswers',
     'missingWord es-m: missing after',
+  ]);
+});
+
+const japaneseGroup = { id: 'ja-g', title: 'Gruppe', difficulty: 'beginner', sourceLanguage: 'de', targetLanguage: 'ja' };
+
+test('Japanese items need Romaji answers and a kana reading for every kanji', () => {
+  const content = {
+    ja: {
+      groups: [japaneseGroup],
+      vocabulary: [
+        { id: 'ja-v1', groupId: 'ja-g', sourceText: 'Wasser', targetText: '水' },
+        { id: 'ja-v2', groupId: 'ja-g', sourceText: 'Kaffee', targetText: 'コーヒー' },
+        { id: 'ja-v3', groupId: 'ja-g', sourceText: 'Bahnhof', targetText: '駅', hiragana: '駅' },
+      ],
+      translations: [
+        { id: 'ja-t1', groupId: 'ja-g', prompt: 'Wasser, bitte.', acceptedAnswers: ['水をください'], hiragana: 'みずをください。' },
+      ],
+      missingWords: [
+        { id: 'ja-m1', groupId: 'ja-g', before: '私は', after: 'です。', hint: 'Ich bin Student.', acceptedAnswers: ['学生'], acceptedRomaji: ['gakusei'], hiragana: 'わたしはがくせいです。' },
+        { id: 'ja-m2', groupId: 'ja-g', before: '', after: 'をください。', hint: 'Kaffee, bitte.', acceptedAnswers: ['コーヒー'], acceptedRomaji: ['koohii'] },
+      ],
+    },
+  };
+
+  assert.deepEqual(validateExerciseContent(content), [
+    'vocabulary ja-v1: contains kanji, so it needs a hiragana reading',
+    'vocabulary ja-v3: hiragana must not contain kanji',
+    'translation ja-t1: missing acceptedRomaji',
+    'missingWord ja-m1: kanji around the gap, so it needs hiraganaBefore and hiraganaAfter',
+  ]);
+});
+
+test('the Japanese rules do not apply to other languages', () => {
+  const content = {
+    es: {
+      groups: [{ ...japaneseGroup, id: 'es-g', targetLanguage: 'es' }],
+      vocabulary: [{ id: 'es-v', groupId: 'es-g', sourceText: 'Wasser', targetText: 'agua' }],
+      translations: [{ id: 'es-t', groupId: 'es-g', prompt: 'Wasser.', acceptedAnswers: ['agua'] }],
+      missingWords: [],
+    },
+  };
+
+  assert.deepEqual(validateExerciseContent(content), []);
+});
+
+test('missing difficulties and empty exercises are reported as gaps, not as invalid content', () => {
+  const content = {
+    ja: {
+      groups: [japaneseGroup, { ...japaneseGroup, id: 'ja-h', difficulty: 'hard' }],
+      vocabulary: [{ id: 'ja-v', groupId: 'ja-g', sourceText: 'Kaffee', targetText: 'コーヒー' }],
+      translations: [],
+      missingWords: [],
+    },
+  };
+
+  assert.deepEqual(validateExerciseContent(content), []);
+  assert.deepEqual(findContentGaps(content), [
+    '"ja" has no medium learning group',
+    'group ja-g has no translation, missingWord items',
+    'group ja-h has no vocabulary, translation, missingWord items',
   ]);
 });
