@@ -1,3 +1,4 @@
+import AuthLayout from "../components/AuthLayout.jsx";
 import Button from "../components/ui/Button.jsx";
 import { useLocation, useNavigate } from "react-router";
 import { useEmailStep } from "../hooks/useEmailStep.js";
@@ -17,7 +18,7 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="auth-page">
+    <AuthLayout>
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Anmelden oder Konto erstellen</h1>
         <label>
@@ -38,6 +39,6 @@ export default function LoginPage() {
           Weiter
         </Button>
       </form>
-    </section>
+    </AuthLayout>
   );
 }

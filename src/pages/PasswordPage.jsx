@@ -1,3 +1,4 @@
+import AuthLayout from "../components/AuthLayout.jsx";
 import Button from "../components/ui/Button.jsx";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import AuthEmail from "../components/AuthEmail.jsx";
@@ -21,7 +22,7 @@ export default function PasswordPage() {
   }
 
   return (
-    <section className="auth-page">
+    <AuthLayout>
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Anmelden</h1>
 
@@ -51,6 +52,6 @@ export default function PasswordPage() {
           </Link>
         </div>
       </form>
-    </section>
+    </AuthLayout>
   );
 }
