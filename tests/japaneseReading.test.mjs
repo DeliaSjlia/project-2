@@ -112,6 +112,18 @@ test('kana-only text has no unnecessary reading controls', () => {
   assert.equal(html, 'あたらしい ともだち');
 });
 
+test('always-visible readings use ruby text without duplicating the passage or adding extra tab stops', () => {
+  const html = renderToStaticMarkup(createElement(JapaneseReadingText, {
+    text: '京都へ旅行。', readings: { 京都: 'きょうと', 旅行: 'りょこう' }, showReadings: true,
+  }));
+  assert.equal((html.match(/<ruby\b/gu) ?? []).length, 2);
+  assert.match(html, /<rt>きょうと<\/rt>/u);
+  assert.match(html, /<rt>りょこう<\/rt>/u);
+  assert.equal((html.match(/京都/gu) ?? []).length, 1);
+  assert.equal((html.match(/旅行/gu) ?? []).length, 1);
+  assert.doesNotMatch(html, /<button|role="tooltip"/u);
+});
+
 test('dropdown labels show readings without changing the answer value or duplicating Hiragana', () => {
   assert.equal(formatJapaneseChoice('時刻表', { 時刻表: 'じこくひょう' }), '時刻表（じこくひょう）');
   assert.equal(formatJapaneseChoice('パン', { パン: 'ぱん' }), 'パン（ぱん）');

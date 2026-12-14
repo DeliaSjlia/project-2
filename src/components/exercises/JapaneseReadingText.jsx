@@ -71,8 +71,16 @@ function ReadingWord({ word, reading }) {
   );
 }
 
-export default function JapaneseReadingText({ text, readings }) {
-  return getJapaneseReadingParts(text, readings).map((part, index) => part.reading
-    ? <ReadingWord key={index} word={part.text} reading={part.reading} />
-    : part.text);
+export default function JapaneseReadingText({ text, readings, showReadings = false }) {
+  return getJapaneseReadingParts(text, readings).map((part, index) => {
+    if (!part.reading) return part.text;
+    if (showReadings) {
+      return (
+        <ruby key={index} lang="ja" className={styles.reading}>
+          {part.text}<rp>（</rp><rt>{part.reading}</rt><rp>）</rp>
+        </ruby>
+      );
+    }
+    return <ReadingWord key={index} word={part.text} reading={part.reading} />;
+  });
 }

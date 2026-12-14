@@ -4,12 +4,13 @@ import ExerciseSelection from "./exercises/ExerciseSelection";
 import ExerciseFrame from "./exercises/ExerciseFrame";
 import { mockLearningGroups } from "../data/mockLearningGroups";
 import JapaneseReadingText from "./exercises/JapaneseReadingText";
+import JapaneseReadingSettings from "./exercises/JapaneseReadingSettings";
 import Button from "./ui/Button";
 import { evaluateClozeAnswers, getClozeParts } from "../utils/clozeExercise";
-import { formatJapaneseChoice } from "../utils/japaneseReading";
+import { formatJapaneseChoice, hasKanjiContent } from "../utils/japaneseReading";
 import styles from "./FindMissingWordExercise.module.css";
 
-function ClozeQuestion({ item, result, targetLanguage, recordAnswer, next, isLast }) {
+function ClozeQuestion({ item, result, targetLanguage, showHiragana, recordAnswer, next, isLast }) {
   const [answers, setAnswers] = useState(() => item.gaps.map(() => ""));
   const questionId = useId();
   const checked = result !== null;
@@ -26,16 +27,16 @@ function ClozeQuestion({ item, result, targetLanguage, recordAnswer, next, isLas
     <>
       <form onSubmit={handleCheck} className={styles.form}>
         <div>
-          <h3 lang={targetLanguage}><JapaneseReadingText text={item.title} readings={readings} /></h3>
+          <h3 lang={targetLanguage}><JapaneseReadingText text={item.title} readings={readings} showReadings={showHiragana} /></h3>
           <p id={`${questionId}-instructions`}>Lies den Text und wähle für jede Lücke das passende Wort aus.</p>
           <p className={styles.meta}>{item.gaps.length} Lücken · je {item.gaps[0].options.length} Wörter zur Auswahl</p>
-          {readings && Object.keys(readings).length > 0 && (
+          {!showHiragana && readings && Object.keys(readings).length > 0 && (
             <p className={styles.meta}>Unterstrichene Wörter: Lesung per Maus, Tastatur oder Antippen anzeigen. Mit Escape schließen.</p>
           )}
         </div>
         <p lang={targetLanguage} className={styles.passage}>
           {getClozeParts(item.text).map((part, partIndex) => {
-            if (part.text !== undefined) return <JapaneseReadingText key={partIndex} text={part.text} readings={readings} />;
+            if (part.text !== undefined) return <JapaneseReadingText key={partIndex} text={part.text} readings={readings} showReadings={showHiragana} />;
             const index = part.gapIndex;
             const gap = item.gaps[index];
             const correct = checked && evaluation.correctGaps[index];
@@ -92,16 +93,21 @@ function ClozeQuestion({ item, result, targetLanguage, recordAnswer, next, isLas
   );
 }
 
-function ClozeRound({ exercises, targetLanguage, backTo, onRoundComplete }) {
+function ClozeRound({ exercises, targetLanguage, showHiragana = false, backTo, onRoundComplete }) {
   const round = useExerciseRound(exercises, { exerciseType: "missingWord", targetLanguage, onRoundComplete });
+  const [hiraganaVisible, setHiraganaVisible] = useState(showHiragana);
   return (
     <ExerciseFrame title="Lückentext" round={round} backTo={backTo}>
+      {targetLanguage === "ja" && round.currentItem && hasKanjiContent(round.currentItem) && (
+        <JapaneseReadingSettings checked={hiraganaVisible} onChange={setHiraganaVisible} />
+      )}
       {round.currentItem && (
         <ClozeQuestion
           key={`${round.roundNumber}:${round.currentIndex}`}
           item={round.currentItem}
           result={round.currentResult}
           targetLanguage={targetLanguage}
+          showHiragana={hiraganaVisible}
           recordAnswer={round.recordAnswer}
           next={round.next}
           isLast={round.currentIndex === round.total - 1}
