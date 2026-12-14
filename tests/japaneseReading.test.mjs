@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { getJapaneseReadingParts, formatJapaneseChoice, containsKanji } from '../src/utils/japaneseReading.js';
 import { initialReadingTooltip, isReadingTooltipOpen as isOpen, readingTooltipReducer as reduce } from '../src/utils/readingTooltip.js';
-import { mockJapaneseFindMissingWordExercise } from '../src/data/mockJapaneseFindMissingWordExercise.js';
+import { exerciseContent } from './fixtures/exerciseContent.js';
 
 let server;
 let JapaneseReadingText;
@@ -27,7 +27,7 @@ test('longer matching words keep their own readings and follow the original text
 });
 
 test('every passage and heading retains its text and makes all Kanji available for local reading help', () => {
-  for (const item of mockJapaneseFindMissingWordExercise) {
+  for (const item of exerciseContent.ja.missingWords) {
     for (const text of [item.title, item.text]) {
       const parts = getJapaneseReadingParts(text, item.kanjiReadings);
       assert.equal(parts.map(part => part.text).join(''), text, item.id);
@@ -117,7 +117,7 @@ test('dropdown labels show readings without changing the answer value or duplica
   assert.equal(formatJapaneseChoice('パン', { パン: 'ぱん' }), 'パン（ぱん）');
   assert.equal(formatJapaneseChoice('みず', { みず: 'みず' }), 'みず');
   assert.equal(formatJapaneseChoice('ほど'), 'ほど');
-  for (const item of mockJapaneseFindMissingWordExercise) {
+  for (const item of exerciseContent.ja.missingWords) {
     for (const gap of item.gaps) {
       for (const option of gap.options) {
         if (containsKanji(option)) assert.notEqual(formatJapaneseChoice(option, gap.readings), option, item.id);
