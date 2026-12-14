@@ -90,12 +90,10 @@ app; only the scripts can, because the Admin SDK bypasses the rules.
 - [ ] **Point the scripts at the key:** copy `.env.content.example` to
       `.env.content.local` and enter the absolute path to the key file.
       `.env.content.local` is ignored by git.
-- [ ] **Compare the backup with Firestore:** `npm run content:export`, then
-      `git diff content-backup/`. The committed backup was made from the former
-      `src/data` files; the export replaces it with what is really in Firestore.
-      Commit the result.
+- [ ] **Take a first backup:** `npm run content:export`. It writes what is in
+      Firestore to `content-backup/exercise-content.json`.
 - [ ] **Empty database only** (new project, emulator): `npm run content:restore`
-      writes 18 learning groups and 93 exercise items from the backup.
+      writes the content of a backup, e.g. one a teammate exported.
 
 ## Adding items
 
@@ -150,7 +148,7 @@ Change or delete single documents in the Firebase console (Firestore Database â†
 `exerciseItems`). The console does not check anything, so take a backup first and
 keep the field names and types (`acceptedAnswers` stays an array).
 
-Export afterwards and commit the backup, so the change is in git as well.
+Export afterwards, so your backup has the change as well.
 
 ## Backups
 
@@ -160,8 +158,11 @@ npm run content:export -- --out ~/backup.json # other file
 ```
 
 The export contains every learning group and exercise item, sorted by ID and
-field name. Commit `content-backup/exercise-content.json` after each export: git
-then keeps the history, and the diff shows exactly what changed in Firestore.
+field name. The content is not kept in git: `content-backup/` is in `.gitignore`,
+and each export overwrites `content-backup/exercise-content.json`. To keep an
+older state, export to a dated file, e.g.
+`npm run content:export -- --out content-backup/2026-12-14.json`, and compare two
+exports with `diff`.
 
 Take an export before you edit in the console and after adding items, and from
 time to time otherwise (e.g. once a week while the content is still growing).
@@ -180,8 +181,7 @@ npm run content:restore -- --file ~/backup.json   # from another backup
 
 The restore validates the backup first. Then it compares it with Firestore and
 writes only documents that are missing or differ; it lists them as "create" and
-"overwrite". To restore an older state, check out the backup from git first, e.g.
-`git show <commit>:content-backup/exercise-content.json > ~/old-backup.json`.
+"overwrite". To restore an older state, pass one of your dated exports with `--file`.
 
 Documents that exist in Firestore but not in the backup (e.g. items added after the
 export) are kept and listed. Add `--delete-extra` to delete them as well. Always run

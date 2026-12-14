@@ -3,8 +3,8 @@
 //   npm run content:export                       → content-backup/exercise-content.json
 //   npm run content:export -- --out <file.json>  → another file
 //
-// The file is sorted by ID and field name, so committing it after each export
-// gives a readable history of every content change in git.
+// The file is sorted by ID and field name, so two exports can be compared with
+// a plain diff. content-backup/ is ignored by git: the content stays out of the repo.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";

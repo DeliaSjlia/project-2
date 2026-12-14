@@ -29,3 +29,6 @@ dist-ssr
 *-firebase-adminsdk-*.json
 .env.content.local
 .firebase/
+
+# Exercise content exports: the content lives in Firestore, not in git
+content-backup/
