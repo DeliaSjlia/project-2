@@ -46,7 +46,7 @@ test('broken content is reported instead of imported', () => {
         { id: 'es-v', groupId: 'missing-group', sourceText: 'Hund', targetText: 'perro' },
       ],
       translations: [{ id: 'bad id!', groupId: 'es-g', prompt: 'Hallo', acceptedAnswers: [] }],
-      missingWords: [{ id: 'es-m', groupId: 'es-g', before: '', hint: 'Hinweis', acceptedAnswers: ['sí'] }],
+      missingWords: [{ id: 'es-m', groupId: 'es-g', text: 'Digo {{0}}.', gaps: [] }],
     },
   };
 
@@ -57,7 +57,44 @@ test('broken content is reported instead of imported', () => {
     'vocabulary es-v: group "missing-group" does not exist in "es"',
     'translation bad id!: invalid ID "bad id!"',
     'translation bad id!: missing acceptedAnswers',
-    'missingWord es-m: missing after',
+    'missingWord es-m: missing title',
+    'missingWord es-m: missing gaps',
+  ]);
+});
+
+test('a cloze text marks each gap once and in order, and each gap offers its answer', () => {
+  const group = { id: 'it-g', title: 'Gruppe', difficulty: 'beginner', sourceLanguage: 'de', targetLanguage: 'it' };
+  const cloze = (id, fields) => ({ id, groupId: 'it-g', title: 'Al bar', ...fields });
+  const content = {
+    it: {
+      groups: [group], vocabulary: [], translations: [],
+      missingWords: [
+        cloze('it-ok', { text: 'Un {{0}} e un {{1}}.', gaps: [{ answer: 'caffè', options: ['caffè', 'pane'] }, { answer: 'cornetto', options: ['tè', 'cornetto'] }] }),
+        cloze('it-order', { text: 'Un {{1}} e un {{0}}.', gaps: [{ answer: 'a', options: ['a', 'b'] }, { answer: 'c', options: ['c', 'd'] }] }),
+        cloze('it-count', { text: 'Un {{0}}.', gaps: [{ answer: 'a', options: ['a', 'b'] }, { answer: 'c', options: ['c', 'd'] }] }),
+        cloze('it-gaps', {
+          text: '{{0}} {{1}} {{2}} {{3}}',
+          gaps: [
+            { answer: 'a', options: ['b', 'c'] },
+            { answer: 'a', options: ['a'] },
+            { answer: 'a', options: ['a', 'a'] },
+            { options: ['a', 'b'] },
+          ],
+        }),
+        cloze('it-readings', { text: '{{0}}', gaps: [{ answer: 'a', options: ['a', 'b'], readings: ['a'] }], kanjiReadings: { a: '' } }),
+      ],
+    },
+  };
+
+  assert.deepEqual(validateExerciseContent(content), [
+    'missingWord it-order: text must mark the gaps {{0}} to {{1}} once each and in order',
+    'missingWord it-count: text must mark the gaps {{0}} to {{1}} once each and in order',
+    'missingWord it-gaps: gap 0: options must include the answer',
+    'missingWord it-gaps: gap 1: needs at least two options',
+    'missingWord it-gaps: gap 2: options must differ',
+    'missingWord it-gaps: gap 3: missing answer',
+    'missingWord it-readings: gap 0: readings must map words to readings',
+    'missingWord it-readings: kanjiReadings must map words to readings',
   ]);
 });
 
@@ -76,8 +113,18 @@ test('Japanese items need Romaji answers and a kana reading for every kanji', ()
         { id: 'ja-t1', groupId: 'ja-g', prompt: 'Wasser, bitte.', acceptedAnswers: ['水をください'], hiragana: 'みずをください。' },
       ],
       missingWords: [
-        { id: 'ja-m1', groupId: 'ja-g', before: '私は', after: 'です。', hint: 'Ich bin Student.', acceptedAnswers: ['学生'], acceptedRomaji: ['gakusei'], hiragana: 'わたしはがくせいです。' },
-        { id: 'ja-m2', groupId: 'ja-g', before: '', after: 'をください。', hint: 'Kaffee, bitte.', acceptedAnswers: ['コーヒー'], acceptedRomaji: ['koohii'] },
+        {
+          id: 'ja-m1', groupId: 'ja-g', title: '駅で', text: '駅で{{0}}を買います。', kanjiReadings: { 駅: 'えき' },
+          gaps: [{ answer: '切符', options: ['切符', 'パン'], readings: { パン: 'ぱん' } }],
+        },
+        {
+          id: 'ja-m2', groupId: 'ja-g', title: 'カフェで', text: '{{0}}をください。',
+          gaps: [{ answer: 'コーヒー', options: ['コーヒー', 'みず'] }],
+        },
+        {
+          id: 'ja-m3', groupId: 'ja-g', title: '旅行', text: '{{0}}に行きます。', kanjiReadings: { 旅行: '旅こう' },
+          gaps: [{ answer: '京都', options: ['京都', 'パリ'], readings: { 京都: '京と' } }],
+        },
       ],
     },
   };
@@ -86,7 +133,11 @@ test('Japanese items need Romaji answers and a kana reading for every kanji', ()
     'vocabulary ja-v1: contains kanji, so it needs a hiragana reading',
     'vocabulary ja-v3: hiragana must not contain kanji',
     'translation ja-t1: missing acceptedRomaji',
-    'missingWord ja-m1: kanji around the gap, so it needs hiraganaBefore and hiraganaAfter',
+    'missingWord ja-m1: kanji in title or text without an entry in kanjiReadings',
+    'missingWord ja-m1: gap 0: option "切符" contains kanji, so it needs a reading',
+    'missingWord ja-m3: kanji in title or text without an entry in kanjiReadings',
+    'missingWord ja-m3: kanjiReadings must not contain kanji',
+    'missingWord ja-m3: gap 0: readings must not contain kanji',
   ]);
 });
 

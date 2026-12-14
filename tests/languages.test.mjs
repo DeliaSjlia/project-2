@@ -4,7 +4,7 @@ import { languages } from '../src/data/languages.js';
 import { exerciseContent, learningGroups } from './fixtures/exerciseContent.js';
 import { checkAnswer, checkExerciseAnswer } from '../src/utils/checkAnswer.js';
 import { getAvailableGroups, getSelectedGroupItems } from '../src/utils/learningGroups.js';
-import { containsKanji, defaultHiraganaHelp, getMissingWordReading } from '../src/utils/japaneseReading.js';
+import { containsKanji, defaultHiraganaHelp } from '../src/utils/japaneseReading.js';
 import { createRound, exerciseRoundReducer, getMistakes } from '../src/utils/exerciseRound.js';
 import { findContentGaps } from '../src/utils/exerciseContent.js';
 
@@ -28,21 +28,22 @@ test('group filtering keeps Spanish, Italian and Japanese separate even with mix
   }
 });
 
-test('Japanese native answers and Romaji work at every difficulty without an opt-in', () => {
+test('Japanese written translations accept native answers and Romaji at every difficulty', () => {
   const content = exerciseContent.ja;
-  for (const item of [...content.translations, ...content.missingWords]) {
+  for (const item of content.translations) {
+    assert.ok(item.acceptedRomaji.length > 0, item.id);
     for (const answer of [...item.acceptedAnswers, ...item.acceptedRomaji]) {
       assert.equal(checkExerciseAnswer(answer, item, { ignoreAccents: false }), true, `${item.id}: ${answer}`);
     }
   }
-  const water = content.missingWords.find(item => item.id === 'ja-m-003');
-  for (const answer of ['水', 'みず', 'mizu', 'ＭＩＺＵ']) {
+  const water = content.translations.find(item => item.id === 'ja-t-003');
+  for (const answer of ['水をください', 'みずをください', 'mizu o kudasai', 'ＭＩＺＵ Ｏ ＫＵＤＡＳＡＩ']) {
     assert.equal(checkExerciseAnswer(answer, water), true);
   }
-  const coffee = content.missingWords.find(item => item.id === 'ja-m-004');
-  assert.equal(checkExerciseAnswer('コーヒー', coffee), true);
-  assert.equal(checkExerciseAnswer('koohii', coffee), true);
-  assert.equal(checkExerciseAnswer('こーひー', coffee), false);
+  const coffee = content.translations.find(item => item.id === 'ja-t-004');
+  assert.equal(checkExerciseAnswer('コーヒーをください', coffee), true);
+  assert.equal(checkExerciseAnswer('koohii o kudasai', coffee), true);
+  assert.equal(checkExerciseAnswer('こーひーをください', coffee), false);
 });
 
 test('Japanese checking ignores punctuation/spacing but preserves meaningful kana differences', () => {
@@ -72,15 +73,6 @@ test('Hiragana help defaults on only for Beginner and does not control accepted 
   assert.equal(containsKanji('私は水を飲みます。'), true);
   assert.equal(containsKanji('みず'), false);
   assert.equal(containsKanji('コーヒー'), false);
-});
-
-// That every kanji text has a reading is a content rule: see validateExerciseContent.
-test('cloze prompt readings keep their gap and never reveal the answer', () => {
-  const content = exerciseContent.ja;
-  const student = content.missingWords.find(item => item.id === 'ja-m-002');
-  assert.equal(getMissingWordReading(student), 'わたしは＿＿＿です。');
-  assert.equal(getMissingWordReading(student).includes('がくせい'), false);
-  assert.equal(getMissingWordReading({ before: '私', after: '。' }), null);
 });
 
 test('mistake retries work with Japanese items and Romaji results', () => {

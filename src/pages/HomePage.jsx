@@ -1,153 +1,67 @@
-import { useSearchParams } from "react-router";
-import Button from "../components/ui/Button.jsx";
+import { useState } from "react";
+import ExerciseCard from "../components/ExerciseCard";
+import Teaser from "../components/Teaser";
 import LanguagePicker from "../components/LanguagePicker";
 import LearningDashboard from "../components/LearningDashboard";
-import VocabularyExercise from "../components/VocabularyExercise";
-import TranslationExercise from "../components/TranslationExercise";
-import FindMissingWordExercise from "../components/FindMissingWordExercise";
-import { getLanguage } from "../data/languages";
+import { exerciseCards } from "../data/exerciseCards";
 import { getExerciseHref } from "../utils/exerciseNavigation";
-import useExerciseContent from "../hooks/useExerciseContent.js";
-import honeyPot from "../assets/illustrations/honey-pot.svg";
-import cherryBlossom from "../assets/illustrations/cherry-blossom.svg";
-import sunflower from "../assets/illustrations/sunflower.svg";
+import {
+  loadSelectedLanguage,
+  saveSelectedLanguage,
+} from "../utils/selectedLanguage.js";
+import styles from "./HomePage.module.css";
 
-export default function HomePage({ userId, authLoading, onRoundComplete }) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requestedExercise = searchParams.get("exercise");
-  const activeExercise = ["vocabulary", "translation", "missingWord"].includes(requestedExercise)
-    ? requestedExercise
-    : null;
-  const selectedLanguage = getLanguage(searchParams.get("language")).code;
-  // The start page itself needs no exercise content: load it only for an exercise.
-  const { content, error: contentError, retry: retryContent } = useExerciseContent(
-    activeExercise ? selectedLanguage : null,
-  );
-  const exerciseKey = `${selectedLanguage}:${userId ?? "guest"}`;
+export default function HomePage({ userId, authLoading }) {
+  const [selectedLanguage, setSelectedLanguage] = useState(loadSelectedLanguage);
+
+  function selectLanguage(language) {
+    setSelectedLanguage(language);
+    saveSelectedLanguage(language);
+  }
 
   return (
     <>
-      {activeExercise === null && (
-        <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
-      )}
-      {activeExercise !== null && content === null ? (
-        <section>
-          {contentError ? (
-            <>
-              <p role="alert">Die Übungen konnten nicht geladen werden.</p>
-              <Button onClick={retryContent}>Erneut versuchen</Button>
-            </>
-          ) : (
-            <p role="status">Übungen werden geladen …</p>
-          )}
+      <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
+      <div className={styles.content}>
+        <section className={styles.section}>
+          <h1>Sprich wie ein Einheimischer.</h1>
+          <p>
+            Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen
+            in nur 15 Minuten täglich.
+          </p>
         </section>
-      ) : activeExercise === "vocabulary" ? (
-        <VocabularyExercise
-          key={exerciseKey}
-          words={content.vocabulary}
-          groups={content.groups}
-          targetLanguage={selectedLanguage}
-          onRoundComplete={onRoundComplete}
-        />
-      ) : activeExercise === "translation" ? (
-        <TranslationExercise
-          key={exerciseKey}
-          exercises={content.translations}
-          groups={content.groups}
-          targetLanguage={selectedLanguage}
-          onRoundComplete={onRoundComplete}
-        />
-      ) : activeExercise === "missingWord" ? (
-        <FindMissingWordExercise
-          key={exerciseKey}
-          exercises={content.missingWords}
-          groups={content.groups}
-          targetLanguage={selectedLanguage}
-          onRoundComplete={onRoundComplete}
-        />
-      ) : (
-        <>
-          <section>
-            <h1>Sprich wie ein Einheimischer.</h1>
-            <p>
-              Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen
-              in nur 15 Minuten täglich.
-            </p>
-          </section>
 
-          <section>
-            <h2>Welche Sprache wartet auf dich?</h2>
+        <section className={styles.section}>
+          <h2>Welche Sprache wartet auf dich?</h2>
 
-            <LanguagePicker
-              value={selectedLanguage}
-              onChange={(language) => setSearchParams({ language }, { replace: true })}
-            />
-          </section>
+          <LanguagePicker value={selectedLanguage} onChange={selectLanguage} />
+        </section>
 
-          <section>
-            <h2>Was möchtest du heute üben?</h2>
+        <section className={styles.section}>
+          <h2>Was möchtest du heute üben?</h2>
 
-            <div className="cards">
-              <article>
-                <h3>
-                  <img className="illustration" src={honeyPot} alt="" aria-hidden="true" />{" "}
-                  Vokabeln
-                </h3>
-                <p>Wiederhole bekannte Wörter und lerne neue dazu.</p>
+          <div className="c-card-grid">
+            {exerciseCards.map(({ id, ...card }) => (
+              <ExerciseCard
+                key={id}
+                {...card}
+                to={getExerciseHref({ exerciseType: id, targetLanguage: selectedLanguage })}
+              />
+            ))}
+          </div>
+        </section>
 
-                <Button
-                  to={getExerciseHref({ exerciseType: "vocabulary", targetLanguage: selectedLanguage })}
-                >
-                  Vokabeln üben
-                </Button>
-              </article>
-
-              <article>
-                <h3>
-                  <img className="illustration" src={cherryBlossom} alt="" aria-hidden="true" />{" "}
-                  Übersetzung
-                </h3>
-                <p>Übersetze kurze Sätze in deine Zielsprache.</p>
-
-                <Button
-                  to={getExerciseHref({ exerciseType: "translation", targetLanguage: selectedLanguage })}
-                >
-                  Übersetzung üben
-                </Button>
-              </article>
-
-              <article>
-                <h3>
-                  <img className="illustration" src={sunflower} alt="" aria-hidden="true" />{" "}
-                  Lückentext
-                </h3>
-                <p>Ergänze fehlende Wörter und übe im Kontext.</p>
-
-                <Button
-                  to={getExerciseHref({ exerciseType: "missingWord", targetLanguage: selectedLanguage })}
-                >
-                  Lückentext üben
-                </Button>
-              </article>
-            </div>
-          </section>
-
-          <section>
-            <h2>Mit kleinen Schritten zum Ziel</h2>
-            <p>
-              Eine kurze Lektion am Morgen, ein paar neue Wörter in der
-              Mittagspause: Du bestimmst, wann und wie du lernst.
-            </p>
-          </section>
-
-          <section>
-            <h2>Deine Reise beginnt heute.</h2>
-            <p>
-              Erstelle dein Konto und starte direkt mit der ersten Lektion.
-            </p>
-          </section>
-        </>
-      )}
+        <div className="c-card-grid">
+          <Teaser
+            title="Mit kleinen Schritten zum Ziel"
+            description="Eine kurze Lektion am Morgen, ein paar neue Wörter in der Mittagspause: Du bestimmst, wann und wie du lernst."
+          />
+          <Teaser
+            title="Deine Reise beginnt heute."
+            description="Erstelle dein Konto und starte direkt mit der ersten Lektion."
+          />
+        </div>
+      </div>
     </>
   );
 }

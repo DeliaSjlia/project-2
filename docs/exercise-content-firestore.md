@@ -1,6 +1,6 @@
 # Exercise content in Firestore
 
-The exercises (learning groups, vocabulary, translations, missing words) are
+The exercises (learning groups, vocabulary, translations, cloze texts) are
 loaded from Firestore. **Firestore is the master of the content.** There is no
 copy in the app code.
 
@@ -23,8 +23,27 @@ exerciseItems/{itemId}    type: "vocabulary" | "translation" | "missingWord",
                           + the fields of that type (e.g. prompt, acceptedAnswers, hiragana)
 ```
 
+A `missingWord` item is a cloze text: a short passage with several gaps, each
+filled from a dropdown.
+
+```json
+{
+  "title": "Al bar",
+  "text": "Ho sete e chiedo un bicchiere d'{{0}}. Poi chiedo il {{1}}.",
+  "gaps": [
+    { "answer": "acqua", "options": ["acqua", "pane"] },
+    { "answer": "conto", "options": ["conto", "tavolo"] }
+  ]
+}
+```
+
+`{{N}}` marks gap N in `text`. Japanese cloze texts add `kanjiReadings`
+(`{ "京都": "きょうと" }`, for every kanji word in title and text) and, per gap,
+`readings` for options with kanji (`{ "切符": "きっぷ" }`).
+
 - Document IDs are readable and numbered per language and type
-  (e.g. `es-001`, `translation-003`, `ja-t-003`).
+  (e.g. `es-001`, `translation-003`, `ja-t-003`); cloze texts are named by
+  topic (e.g. `it-cloze-food`), so give them an `id` when you add one.
 - `order` is the position within the exercise list of that language and type.
   The languages always match the item's learning group.
 - The app loads one language at a time (two queries, about 40 reads) and keeps it
@@ -38,9 +57,13 @@ exerciseItems/{itemId}    type: "vocabulary" | "translation" | "missingWord",
 (`validateExerciseContent` in `src/utils/exerciseContent.js`):
 
 - unique IDs, an existing learning group, all required fields of the type filled
-- Japanese translations and missing words have `acceptedRomaji`
-- Japanese text with kanji has a `hiragana` reading, and readings contain no kanji
-- Japanese missing words with kanji around the gap have `hiraganaBefore` and `hiraganaAfter`
+- cloze texts mark the gaps `{{0}}`, `{{1}}`, … once each and in order, one per
+  entry in `gaps`; each gap has at least two different options, the answer among them
+- Japanese translations have `acceptedRomaji`
+- Japanese vocabulary and translations with kanji have a `hiragana` reading
+- Japanese cloze texts have a reading for every kanji word in title and text
+  (`kanjiReadings`) and for every option with kanji (`readings` of the gap)
+- readings contain no kanji
 
 `content:export` and `content:restore` also warn, without refusing, when learners
 would miss something: a difficulty of a language without any learning group, or a
@@ -72,7 +95,7 @@ app; only the scripts can, because the Admin SDK bypasses the rules.
       `src/data` files; the export replaces it with what is really in Firestore.
       Commit the result.
 - [ ] **Empty database only** (new project, emulator): `npm run content:restore`
-      writes 18 learning groups and 111 exercise items from the backup.
+      writes 18 learning groups and 93 exercise items from the backup.
 
 ## Adding items
 
@@ -93,15 +116,26 @@ npm run content:add -- --type vocabulary --group es-beginner-food \
 npm run content:add -- --type translation --group es-beginner-food \
   --prompt "Ich möchte Brot." --acceptedAnswers "Quiero pan" --acceptedAnswers "Yo quiero pan"
 
-# Missing word: --before and --after may be empty (--before="")
-npm run content:add -- --type missingWord --group it-beginner-food \
-  --before "Vorrei un" --after "." --hint "Ich möchte einen Kaffee." --acceptedAnswers "caffè"
 ```
 
 With `--dry-run` the script shows the documents it would write and writes nothing.
-Run without it to add them. Japanese items also take `--hiragana`,
-`--acceptedRomaji`, `--hiraganaBefore` and `--hiraganaAfter`. `npm run content:add`
-without arguments lists all fields.
+Run without it to add them. Japanese items also take `--hiragana` and
+`--acceptedRomaji`. `npm run content:add` without arguments lists all fields.
+
+**Cloze texts** (`missingWord`) have gaps with options, which do not fit on the
+command line: add them from a JSON file (see below), e.g.
+
+```json
+[{
+  "type": "missingWord", "groupId": "it-beginner-food", "id": "it-cloze-market",
+  "title": "Al mercato",
+  "text": "Compro le {{0}} e un chilo di {{1}}.",
+  "gaps": [
+    { "answer": "mele", "options": ["mele", "scarpe"] },
+    { "answer": "pane", "options": ["libri", "pane"] }
+  ]
+}]
+```
 
 **Many items at once:** put them in a JSON file (an array of objects with `type`,
 `groupId` and the fields above) and run `npm run content:add -- --file new-items.json`.

@@ -9,9 +9,13 @@ import {
 } from "../../src/utils/exerciseContent.js";
 
 export const ITEM_TYPES = Object.keys(contentListByType);
+// Cloze texts (gaps with options and readings) do not fit on the command line:
+// they are added from a JSON file (--file) only.
+export const FILE_ONLY_TYPES = ["missingWord"];
+export const FLAG_TYPES = ITEM_TYPES.filter((type) => !FILE_ONLY_TYPES.includes(type));
 export const LIST_FIELDS = ["acceptedAnswers", "acceptedRomaji"];
 export const TEXT_FIELDS = [
-  ...new Set(ITEM_TYPES.flatMap(contentFieldsOf).filter((field) => !LIST_FIELDS.includes(field))),
+  ...new Set(FLAG_TYPES.flatMap(contentFieldsOf).filter((field) => !LIST_FIELDS.includes(field))),
 ];
 
 // Used when a language has no item of this type yet.

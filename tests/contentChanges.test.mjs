@@ -4,6 +4,8 @@ import { fixtureBackup } from './fixtures/exerciseContent.js';
 import {
   compareDocuments,
   itemFromFlags,
+  FLAG_TYPES,
+  TEXT_FIELDS,
   nextItemId,
   prepareNewItems,
   toBackup,
@@ -50,7 +52,7 @@ test('several new items get consecutive IDs and orders', () => {
 test('the ID sequence of each language and type continues after the highest number, gaps stay free', () => {
   const taken = new Set();
   assert.equal(nextItemId(existing.items, 'translation', 'es', taken), 'translation-011');
-  assert.equal(nextItemId(existing.items, 'missingWord', 'it', taken), 'it-m-010');
+  assert.equal(nextItemId(existing.items, 'translation', 'it', taken), 'it-t-010');
   assert.equal(nextItemId([], 'missingWord', 'fr', taken), 'fr-m-001');
   assert.equal(nextItemId([], 'missingWord', 'fr', new Set(['fr-m-001'])), 'fr-m-002');
 });
@@ -73,7 +75,7 @@ test('invalid new items are reported and nothing is prepared for them', () => {
       { type: 'vocabulary', groupId: 'es-nowhere', sourceText: 'a', targetText: 'b' },
       { type: 'vocabulary', groupId: 'es-beginner-food', sourceText: 'a', targetText: 'b', acceptedAnswers: ['b'] },
       { id: 'es-001', type: 'vocabulary', groupId: 'es-beginner-food', sourceText: 'a', targetText: 'b' },
-      { id: 'es-new', type: 'missingWord', groupId: 'es-beginner-food', before: '', hint: 'Hinweis', acceptedAnswers: ['agua'] },
+      { id: 'es-new', type: 'missingWord', groupId: 'es-beginner-food', title: 'Agua', text: 'Quiero {{0}}.' },
     ],
     existing,
   );
@@ -84,15 +86,33 @@ test('invalid new items are reported and nothing is prepared for them', () => {
     'new item 2: learning group "es-nowhere" does not exist',
     'new item 3: unknown field(s) acceptedAnswers; a vocabulary may have sourceText, targetText, hiragana',
     'new item 4 (es-001): ID "es-001" already exists',
-    'missingWord es-new: missing after',
+    'missingWord es-new: missing gaps',
   ]);
+});
+
+test('a cloze text from a JSON file is prepared like any other item', () => {
+  const { documents: added, problems } = prepareNewItems(
+    [{
+      id: 'es-cloze-water', type: 'missingWord', groupId: 'es-beginner-food', title: 'Agua',
+      text: 'Tengo sed. Quiero {{0}}.', gaps: [{ answer: 'agua', options: ['pan', 'agua'] }],
+    }],
+    existing,
+  );
+
+  assert.deepEqual(problems, []);
+  assert.equal(added[0].id, 'es-cloze-water');
+  assert.deepEqual(added[0].data.gaps, [{ answer: 'agua', options: ['pan', 'agua'] }]);
+  assert.equal(added[0].data.targetLanguage, 'es');
 });
 
 test('command line flags become one item', () => {
   assert.deepEqual(
-    itemFromFlags({ type: 'missingWord', group: 'es-beginner-food', before: '', after: '.', hint: 'Wasser', acceptedAnswers: ['agua'], 'dry-run': true }),
-    { type: 'missingWord', groupId: 'es-beginner-food', before: '', after: '.', hint: 'Wasser', acceptedAnswers: ['agua'] },
+    itemFromFlags({ type: 'translation', group: 'es-beginner-food', prompt: 'Wasser', acceptedAnswers: ['agua', 'el agua'], 'dry-run': true }),
+    { type: 'translation', groupId: 'es-beginner-food', prompt: 'Wasser', acceptedAnswers: ['agua', 'el agua'] },
   );
+  // Cloze texts (gaps with options) only come from a JSON file.
+  assert.deepEqual(FLAG_TYPES, ['vocabulary', 'translation']);
+  assert.equal(TEXT_FIELDS.includes('gaps'), false);
 });
 
 test('the backup is sorted by ID and field name, whatever order Firestore returns', () => {

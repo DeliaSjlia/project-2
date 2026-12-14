@@ -1,0 +1,83 @@
+.form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  max-inline-size: 75ch;
+  margin-block: 1.5rem;
+}
+
+.meta {
+  margin-block-start: 0.5rem;
+  color: var(--c-muted);
+  font-size: 0.875rem;
+}
+
+.passage {
+  inline-size: 100%;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  font-size: 1.125rem;
+  line-height: 2.6;
+  overflow-wrap: anywhere;
+}
+
+.gap {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+
+.select {
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  margin-inline: 0.15em;
+  padding: 0.3em 0.5em;
+  border: 2px solid var(--c-primary);
+  border-radius: var(--radius);
+  background: var(--c-secondary);
+  color: var(--c-heading);
+  font: inherit;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+
+.select:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.select:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.select[data-result="correct"] {
+  border-style: double;
+  border-width: 3px;
+}
+
+.select[data-result="incorrect"] {
+  border-style: dashed;
+}
+
+.feedback {
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+}
+
+.result:not(:empty) {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: 75ch;
+  margin-block: 1.5rem;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

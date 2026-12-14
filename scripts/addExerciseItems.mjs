@@ -3,6 +3,7 @@
 //   npm run content:add -- --type vocabulary --group es-beginner-food \
 //     --sourceText "das Haus" --targetText "la casa"
 //   npm run content:add -- --file new-items.json      several items from a JSON file
+//                                                     (the only way for missingWord cloze texts)
 //   add --dry-run to check and preview, nothing is written
 //
 // ID and order are taken from the existing content (next number, end of the
@@ -12,17 +13,24 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { EXERCISE_ITEMS, LEARNING_GROUPS } from "../src/utils/exerciseContent.js";
-import { ITEM_TYPES, LIST_FIELDS, TEXT_FIELDS, itemFromFlags, prepareNewItems } from "./lib/contentChanges.mjs";
+import {
+  FILE_ONLY_TYPES,
+  FLAG_TYPES,
+  LIST_FIELDS,
+  TEXT_FIELDS,
+  itemFromFlags,
+  prepareNewItems,
+} from "./lib/contentChanges.mjs";
 import { connectToFirestore, fail, readAll } from "./lib/firebaseAdmin.mjs";
 
 const BATCH_LIMIT = 500;
 const USAGE = `Usage:
-  npm run content:add -- --type <${ITEM_TYPES.join("|")}> --group <learning group ID> [fields] [--id <ID>] [--dry-run]
+  npm run content:add -- --type <${FLAG_TYPES.join("|")}> --group <learning group ID> [fields] [--id <ID>] [--dry-run]
   npm run content:add -- --file <items.json> [--dry-run]
 
 Fields: ${TEXT_FIELDS.map((field) => `--${field}`).join(" ")}
 Lists (repeat the flag for each answer): ${LIST_FIELDS.map((field) => `--${field}`).join(" ")}
-Empty text, e.g. a gap at the start: --before=""`;
+${FILE_ONLY_TYPES.join(", ")} items (cloze texts) only with --file, see docs/exercise-content-firestore.md`;
 
 let values;
 try {
@@ -52,6 +60,8 @@ if (values.file) {
   } catch (error) {
     fail(`Could not read ${file}: ${error.message}`);
   }
+} else if (FILE_ONLY_TYPES.includes(values.type)) {
+  fail(`A ${values.type} item can only be added with --file.\n\n${USAGE}`);
 } else if (values.type || values.group) {
   newItems = [itemFromFlags(values)];
 } else {

@@ -8,7 +8,8 @@
 // App (one language): { groups, vocabulary, translations, missingWords }
 
 import { learningDifficulties } from "../data/learningDifficulties.js";
-import { containsKanji, getMissingWordReading } from "./japaneseReading.js";
+import { containsKanji } from "./japaneseReading.js";
+import { getClozeParts } from "./clozeExercise.js";
 
 export const LEARNING_GROUPS = "learningGroups";
 export const EXERCISE_ITEMS = "exerciseItems";
@@ -24,25 +25,39 @@ const requiredGroupFields = ["title", "difficulty", "sourceLanguage", "targetLan
 const requiredItemFields = {
   vocabulary: ["sourceText", "targetText"],
   translation: ["prompt", "acceptedAnswers"],
-  missingWord: ["hint", "acceptedAnswers"],
+  missingWord: ["title", "text"],
 };
 // Text around the gap: must exist, but may be empty (gap at the start or end).
 const requiredTextFields = {
   vocabulary: [],
   translation: [],
-  missingWord: ["before", "after"],
+  missingWord: [],
+};
+// Fields with nested values (lists of objects, maps), checked separately.
+// missingWord is a cloze text: "text" marks gap N with {{N}}, and
+// gaps[N] = { answer, options: [..., answer, ...], readings?: { option: hiragana } }.
+const structuredItemFields = {
+  vocabulary: [],
+  translation: [],
+  missingWord: ["gaps"],
 };
 // Japanese extras; any language may leave them out.
 const optionalItemFields = {
   vocabulary: ["hiragana"],
   translation: ["acceptedRomaji", "hiragana"],
-  missingWord: ["acceptedRomaji", "hiragana", "hiraganaBefore", "hiraganaAfter"],
+  // kanjiReadings: { word in title or text: hiragana }
+  missingWord: ["kanjiReadings"],
 };
 
 // The content fields an item of this type may have (without id, groupId and the
 // fields the import derives: type, languages, order).
 export function contentFieldsOf(type) {
-  return [...requiredItemFields[type], ...requiredTextFields[type], ...optionalItemFields[type]];
+  return [
+    ...requiredItemFields[type],
+    ...requiredTextFields[type],
+    ...structuredItemFields[type],
+    ...optionalItemFields[type],
+  ];
 }
 
 const byOrder = (a, b) => a.order - b.order;
@@ -114,6 +129,7 @@ export function validateExerciseContent(contentByLanguage) {
         for (const field of requiredTextFields[type]) {
           if (typeof item[field] !== "string") problems.push(`${label}: missing ${field}`);
         }
+        if (type === "missingWord") problems.push(...checkClozeItem(item, label));
         if (item.targetLanguage && item.targetLanguage !== language) {
           problems.push(`${label}: listed under "${language}" but targets "${item.targetLanguage}"`);
         }
@@ -125,33 +141,95 @@ export function validateExerciseContent(contentByLanguage) {
   return problems;
 }
 
-// The full solution text, the one that needs a reading when it contains kanji.
-function solutionOf(type, item) {
-  const firstAnswer = Array.isArray(item.acceptedAnswers) ? item.acceptedAnswers[0] ?? "" : "";
-  if (type === "vocabulary") return item.targetText ?? "";
-  if (type === "translation") return firstAnswer;
-  return `${item.before ?? ""}${firstAnswer}${item.after ?? ""}`;
+const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+
+// A map of readings ({ word: hiragana }) with filled words and readings.
+function checkReadings(readings, label, field) {
+  if (readings === undefined) return [];
+  if (!isPlainObject(readings) || !Object.entries(readings).every(([word, reading]) => isFilled(word) && isFilled(reading))) {
+    return [`${label}: ${field} must map words to readings`];
+  }
+  return [];
+}
+
+// A cloze text: one {{N}} per gap, in order, and each gap offers its answer among
+// at least two different options.
+function checkClozeItem(item, label) {
+  if (!Array.isArray(item.gaps) || item.gaps.length === 0) return [`${label}: missing gaps`];
+
+  const problems = [];
+  if (typeof item.text === "string") {
+    const gapsInText = getClozeParts(item.text)
+      .filter((part) => part.gapIndex !== undefined)
+      .map((part) => part.gapIndex);
+    if (gapsInText.join() !== item.gaps.map((_, index) => index).join()) {
+      problems.push(`${label}: text must mark the gaps {{0}} to {{${item.gaps.length - 1}}} once each and in order`);
+    }
+  }
+  item.gaps.forEach((gap, index) => {
+    const gapLabel = `${label}: gap ${index}`;
+    if (!isPlainObject(gap) || !isFilled(gap.answer)) {
+      problems.push(`${gapLabel}: missing answer`);
+      return;
+    }
+    if (!isFilled(gap.options) || gap.options.length < 2) {
+      problems.push(`${gapLabel}: needs at least two options`);
+    } else {
+      if (new Set(gap.options).size !== gap.options.length) problems.push(`${gapLabel}: options must differ`);
+      if (!gap.options.includes(gap.answer)) problems.push(`${gapLabel}: options must include the answer`);
+    }
+    problems.push(...checkReadings(gap.readings, gapLabel, "readings"));
+  });
+  problems.push(...checkReadings(item.kanjiReadings, label, "kanjiReadings"));
+  return problems;
+}
+
+// Every kanji in the text has a reading: nothing with kanji is left once the
+// words with a reading are taken out (longest first, as the app shows them).
+function hasReadingsForAllKanji(text, readings = {}) {
+  const words = Object.keys(readings).sort((a, b) => b.length - a.length);
+  return !containsKanji(words.reduce((rest, word) => rest.replaceAll(word, ""), text));
+}
+
+function readingsWithKanji(readings = {}) {
+  return Object.values(readings).filter((reading) => typeof reading === "string" && containsKanji(reading));
 }
 
 // Japanese items can be answered in Romaji and show a reading for every kanji.
 function checkJapaneseItem(type, item, label) {
   const problems = [];
 
-  if (type !== "vocabulary" && !isFilled(item.acceptedRomaji)) {
+  if (type === "missingWord") {
+    if (!isPlainObject(item.kanjiReadings ?? {}) || !Array.isArray(item.gaps)) return problems;
+    if (!hasReadingsForAllKanji(`${item.title ?? ""} ${item.text ?? ""}`, item.kanjiReadings)) {
+      problems.push(`${label}: kanji in title or text without an entry in kanjiReadings`);
+    }
+    if (readingsWithKanji(item.kanjiReadings).length > 0) {
+      problems.push(`${label}: kanjiReadings must not contain kanji`);
+    }
+    item.gaps.forEach((gap, index) => {
+      if (!isPlainObject(gap) || !Array.isArray(gap.options) || !isPlainObject(gap.readings ?? {})) return;
+      for (const option of gap.options) {
+        if (typeof option === "string" && containsKanji(option) && !isFilled(gap.readings?.[option])) {
+          problems.push(`${label}: gap ${index}: option "${option}" contains kanji, so it needs a reading`);
+        }
+      }
+      if (readingsWithKanji(gap.readings).length > 0) {
+        problems.push(`${label}: gap ${index}: readings must not contain kanji`);
+      }
+    });
+    return problems;
+  }
+
+  const solution = type === "vocabulary" ? item.targetText ?? "" : item.acceptedAnswers?.[0] ?? "";
+  if (type === "translation" && !isFilled(item.acceptedRomaji)) {
     problems.push(`${label}: missing acceptedRomaji`);
   }
-  if (containsKanji(solutionOf(type, item)) && !isFilled(item.hiragana)) {
+  if (typeof solution === "string" && containsKanji(solution) && !isFilled(item.hiragana)) {
     problems.push(`${label}: contains kanji, so it needs a hiragana reading`);
   }
-  for (const field of ["hiragana", "hiraganaBefore", "hiraganaAfter"]) {
-    if (typeof item[field] === "string" && containsKanji(item[field])) {
-      problems.push(`${label}: ${field} must not contain kanji`);
-    }
-  }
-  if (type === "missingWord" && containsKanji(`${item.before ?? ""}${item.after ?? ""}`)) {
-    if (getMissingWordReading(item) === null) {
-      problems.push(`${label}: kanji around the gap, so it needs hiraganaBefore and hiraganaAfter`);
-    }
+  if (typeof item.hiragana === "string" && containsKanji(item.hiragana)) {
+    problems.push(`${label}: hiragana must not contain kanji`);
   }
 
   return problems;
