@@ -1,6 +1,7 @@
 import { matchPath, Navigate, Route, Routes, useLocation } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import SignedOutRoute from "./components/SignedOutRoute.jsx";
 import CompletionSaveStatus from "./components/CompletionSaveStatus";
 import { useAuth } from "./hooks/useAuth.js";
@@ -31,16 +32,20 @@ export default function App() {
           <Route
             path="/"
             element={
-              <HomePage userId={userId} authLoading={authLoading} />
+              <ProtectedRoute user={user} isLoading={authLoading}>
+                <HomePage userId={userId} authLoading={authLoading} />
+              </ProtectedRoute>
             }
           />
           <Route
             path="/:language/:exercise"
             element={
-              <ExercisePage
-                userId={userId}
-                onRoundComplete={saving.onRoundComplete}
-              />
+              <ProtectedRoute user={user} isLoading={authLoading}>
+                <ExercisePage
+                  userId={userId}
+                  onRoundComplete={saving.onRoundComplete}
+                />
+              </ProtectedRoute>
             }
           />
           <Route
