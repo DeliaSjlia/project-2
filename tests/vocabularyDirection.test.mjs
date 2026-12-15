@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mockExerciseContent } from '../src/data/mockExerciseContent.js';
+import { exerciseContent } from './fixtures/exerciseContent.js';
 import { getVocabularySides } from '../src/utils/vocabularyDirection.js';
 import { createRound, exerciseRoundReducer } from '../src/utils/exerciseRound.js';
 
 for (const code of ['ja', 'es', 'it']) {
   test(`${code} vocabulary can be practised in both directions without changing the source data`, () => {
-    for (const word of mockExerciseContent[code].vocabulary) {
+    for (const word of exerciseContent[code].vocabulary) {
       const original = structuredClone(word);
       const forward = getVocabularySides(word);
       const reverse = getVocabularySides(word, 'reverse');
@@ -22,7 +22,7 @@ for (const code of ['ja', 'es', 'it']) {
 }
 
 test('Japanese reading help follows the Japanese side in both directions', () => {
-  const word = mockExerciseContent.ja.vocabulary.find(item => item.targetText === '水');
+  const word = exerciseContent.ja.vocabulary.find(item => item.targetText === '水');
   const forward = getVocabularySides(word);
   const reverse = getVocabularySides(word, 'reverse');
   assert.equal(forward.back.reading, 'みず');
@@ -32,7 +32,7 @@ test('Japanese reading help follows the Japanese side in both directions', () =>
 });
 
 test('reverse vocabulary stays reversed when repeating mistakes or restarting a round', () => {
-  const items = mockExerciseContent.ja.vocabulary.slice(0, 2);
+  const items = exerciseContent.ja.vocabulary.slice(0, 2);
   let state = createRound(items);
   state = exerciseRoundReducer(state, { type: 'answerAndNext', correct: false });
   state = exerciseRoundReducer(state, { type: 'answerAndNext', correct: true });

@@ -2,7 +2,6 @@ import { useState } from "react";
 import useExerciseRound from "../hooks/useExerciseRound";
 import ExerciseFrame from "./exercises/ExerciseFrame";
 import ExerciseSelection from "./exercises/ExerciseSelection";
-import { mockLearningGroups } from "../data/mockLearningGroups";
 import JapaneseReading from "./exercises/JapaneseReading";
 import JapaneseReadingSettings from "./exercises/JapaneseReadingSettings";
 import { hasKanjiContent } from "../utils/japaneseReading";
@@ -61,7 +60,7 @@ function VocabularyRound({ words, targetLanguage, direction, showHiragana, backT
   );
 }
 
-export default function VocabularyExercise({ words = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
+export default function VocabularyExercise({ words = [], groups, targetLanguage = "es", onRoundComplete }) {
   return (
     <ExerciseSelection title="Vokabeln üben" exerciseType="vocabulary" items={words} groups={groups} targetLanguage={targetLanguage} allowDirectionSelection>
       {(selectedItems, selectionHref, settings) => (

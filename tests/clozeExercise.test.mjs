@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mockExerciseContent } from '../src/data/mockExerciseContent.js';
+import { exerciseContent } from './fixtures/exerciseContent.js';
 import { evaluateClozeAnswers, fillClozeText, getClozeParts } from '../src/utils/clozeExercise.js';
 import { containsKanji, hasKanjiContent } from '../src/utils/japaneseReading.js';
 import { createRound, exerciseRoundReducer as reduce, getMistakes } from '../src/utils/exerciseRound.js';
 
 test('every topic has a connected passage with increasing gap and option counts', () => {
   const levels = { beginner: [3, 2], medium: [4, 3], hard: [6, 4] };
-  for (const content of Object.values(mockExerciseContent)) {
+  for (const content of Object.values(exerciseContent)) {
     for (const item of content.missingWords) {
       const group = content.groups.find(group => group.id === item.groupId);
       const [gapCount, optionCount] = levels[group.difficulty];
@@ -27,7 +27,7 @@ test('every topic has a connected passage with increasing gap and option counts'
 });
 
 test('all gaps need a valid selection before a passage can be checked', () => {
-  const item = mockExerciseContent.es.missingWords[0];
+  const item = exerciseContent.es.missingWords[0];
   for (const answers of [[], ['', '', ''], [item.gaps[0].answer], ['not-an-option', item.gaps[1].answer, item.gaps[2].answer]]) {
     const result = evaluateClozeAnswers(item, answers);
     assert.equal(result.complete, false);
@@ -37,7 +37,7 @@ test('all gaps need a valid selection before a passage can be checked', () => {
 });
 
 test('each passage reports correct gaps individually and requires all of them for a correct task', () => {
-  for (const content of Object.values(mockExerciseContent)) {
+  for (const content of Object.values(exerciseContent)) {
     for (const item of content.missingWords) {
       const answers = item.gaps.map(gap => gap.answer);
       assert.deepEqual(evaluateClozeAnswers(item, answers), {
@@ -64,7 +64,7 @@ test('inline gaps preserve punctuation, spacing and Japanese text without adding
 });
 
 test('Japanese beginner passages, headings, choices and solutions are readable without Kanji', () => {
-  const content = mockExerciseContent.ja;
+  const content = exerciseContent.ja;
   const beginnerGroupIds = new Set(content.groups.filter(group => group.difficulty === 'beginner').map(group => group.id));
   const passages = content.missingWords.filter(item => beginnerGroupIds.has(item.groupId));
   assert.ok(passages.length > 0);
@@ -76,7 +76,7 @@ test('Japanese beginner passages, headings, choices and solutions are readable w
 });
 
 test('Japanese reading help covers every visible Kanji word without revealing gap solutions', () => {
-  for (const item of mockExerciseContent.ja.missingWords) {
+  for (const item of exerciseContent.ja.missingWords) {
     const visibleText = `${item.title} ${item.text}`;
     let remainingText = visibleText;
     const readings = Object.entries(item.kanjiReadings ?? {}).sort(([a], [b]) => b.length - a.length);
@@ -97,7 +97,7 @@ test('Japanese reading help covers every visible Kanji word without revealing ga
 });
 
 test('Kanji help is unnecessary for beginner cloze texts but available for Kanji in any visible content', () => {
-  const content = mockExerciseContent.ja;
+  const content = exerciseContent.ja;
   for (const group of content.groups) {
     const items = content.missingWords.filter(item => item.groupId === group.id);
     assert.equal(items.some(hasKanjiContent), group.difficulty !== 'beginner', group.id);
@@ -110,7 +110,7 @@ test('Kanji help is unnecessary for beginner cloze texts but available for Kanji
 });
 
 test('passage scoring, mistake retries and restarts preserve the selected texts and group IDs', () => {
-  const items = mockExerciseContent.it.missingWords.slice(0, 2);
+  const items = exerciseContent.it.missingWords.slice(0, 2);
   let state = createRound(items);
   for (const [index, item] of items.entries()) {
     const answers = item.gaps.map(gap => gap.answer);

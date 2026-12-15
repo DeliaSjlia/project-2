@@ -1,6 +1,5 @@
 import WrittenExercise from "./exercises/WrittenExercise";
 import ExerciseSelection from "./exercises/ExerciseSelection";
-import { mockLearningGroups } from "../data/mockLearningGroups";
 import { getLanguage } from "../data/languages";
 
 function renderPrompt({ item, input, inputId, targetLanguage }) {
@@ -14,7 +13,7 @@ function renderPrompt({ item, input, inputId, targetLanguage }) {
   );
 }
 
-export default function TranslationExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
+export default function TranslationExercise({ exercises = [], groups, targetLanguage = "es", onRoundComplete }) {
   return (
     <ExerciseSelection title="Übersetzung" exerciseType="translation" items={exercises} groups={groups} targetLanguage={targetLanguage}>
       {(selectedItems, selectionHref, settings) => (

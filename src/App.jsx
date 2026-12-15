@@ -1,10 +1,12 @@
 import { Navigate, Route, Routes } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import SignedOutRoute from "./components/SignedOutRoute.jsx";
 import CompletionSaveStatus from "./components/CompletionSaveStatus";
 import { useAuth } from "./hooks/useAuth.js";
 import useCompletionSaver from "./hooks/useCompletionSaver";
 import HomePage from "./pages/HomePage.jsx";
+import ExercisePage from "./pages/ExercisePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import PasswordPage from "./pages/PasswordPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -14,10 +16,6 @@ export default function App() {
   const { user, isLoading: authLoading } = useAuth();
   const userId = user?.uid;
   const saving = useCompletionSaver(userId);
-
-  function guestOnly(page) {
-    return user ? <Navigate to="/" replace /> : page;
-  }
 
   return (
     <>
@@ -30,22 +28,49 @@ export default function App() {
           <Route
             path="/"
             element={
-              <HomePage
+              <HomePage userId={userId} authLoading={authLoading} />
+            }
+          />
+          <Route
+            path="/:language/:exercise"
+            element={
+              <ExercisePage
                 userId={userId}
-                authLoading={authLoading}
                 onRoundComplete={saving.onRoundComplete}
               />
             }
           />
-          <Route path="/login" element={guestOnly(<LoginPage />)} />
+          <Route
+            path="/login"
+            element={
+              <SignedOutRoute user={user}>
+                <LoginPage />
+              </SignedOutRoute>
+            }
+          />
           <Route
             path="/login/password"
-            element={guestOnly(<PasswordPage />)}
+            element={
+              <SignedOutRoute user={user}>
+                <PasswordPage />
+              </SignedOutRoute>
+            }
           />
-          <Route path="/register" element={guestOnly(<RegisterPage />)} />
+          <Route
+            path="/register"
+            element={
+              <SignedOutRoute user={user}>
+                <RegisterPage />
+              </SignedOutRoute>
+            }
+          />
           <Route
             path="/forgot-password"
-            element={guestOnly(<ForgotPasswordPage />)}
+            element={
+              <SignedOutRoute user={user}>
+                <ForgotPasswordPage />
+              </SignedOutRoute>
+            }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

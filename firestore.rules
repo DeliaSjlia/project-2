@@ -3,6 +3,18 @@ rules_version = '2';
 // Merge these match blocks with any other custom rules already used by your project.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Exercise content: anyone may read it, so guests can practise.
+    // Only the import script (npm run seed, Admin SDK) writes it; it bypasses these rules.
+    match /learningGroups/{groupId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /exerciseItems/{itemId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /users/{userId}/exerciseCompletions/{completionId} {
       function isOwner() {
         return request.auth != null && request.auth.uid == userId;

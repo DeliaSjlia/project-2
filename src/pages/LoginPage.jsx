@@ -13,8 +13,7 @@ export default function LoginPage() {
     const result = await submit(event);
     if (!result) return;
 
-    const path = result === "existing" ? "/login/password" : "/register";
-    navigate(path, { state: { email: email.trim() } });
+    navigate(result.path, { state: { email: result.email } });
   }
 
   return (

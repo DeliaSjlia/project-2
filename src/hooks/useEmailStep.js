@@ -1,8 +1,6 @@
 import { useState } from "react";
-import {
-  checkEmailExists,
-  getAuthErrorMessage,
-} from "../services/authService.js";
+import { checkEmailExists } from "../services/authService.js";
+import { resolveEmailStep } from "../utils/emailStep.js";
 
 export function useEmailStep(initialEmail = "") {
   const [email, setEmail] = useState(initialEmail);
@@ -14,15 +12,15 @@ export function useEmailStep(initialEmail = "") {
     setError("");
     setLoading(true);
 
-    try {
-      const exists = await checkEmailExists(email.trim());
-      return exists ? "existing" : "new";
-    } catch (authError) {
-      setError(getAuthErrorMessage(authError));
+    const result = await resolveEmailStep(email, checkEmailExists);
+    setLoading(false);
+
+    if (result.error) {
+      setError(result.error);
       return null;
-    } finally {
-      setLoading(false);
     }
+
+    return result;
   }
 
   return { email, setEmail, error, loading, submit };

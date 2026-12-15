@@ -2,7 +2,6 @@ import { useId, useState } from "react";
 import useExerciseRound from "../hooks/useExerciseRound";
 import ExerciseSelection from "./exercises/ExerciseSelection";
 import ExerciseFrame from "./exercises/ExerciseFrame";
-import { mockLearningGroups } from "../data/mockLearningGroups";
 import JapaneseReadingText from "./exercises/JapaneseReadingText";
 import JapaneseReadingSettings from "./exercises/JapaneseReadingSettings";
 import Button from "./ui/Button";
@@ -117,7 +116,7 @@ function ClozeRound({ exercises, targetLanguage, showHiragana = false, backTo, o
   );
 }
 
-export default function FindMissingWordExercise({ exercises = [], groups = mockLearningGroups, targetLanguage = "es", onRoundComplete }) {
+export default function FindMissingWordExercise({ exercises = [], groups, targetLanguage = "es", onRoundComplete }) {
   return (
     <ExerciseSelection
       title="Lückentext"
