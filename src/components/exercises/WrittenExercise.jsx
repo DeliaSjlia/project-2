@@ -4,6 +4,8 @@ import { checkExerciseAnswer } from "../../utils/checkAnswer";
 import ExerciseFrame from "./ExerciseFrame";
 import AnswerSettings from "./AnswerSettings";
 import JapaneseReading from "./JapaneseReading";
+import JapaneseReadingSettings from "./JapaneseReadingSettings";
+import { hasKanjiContent } from "../../utils/japaneseReading";
 
 function defaultSolutionText(item) {
   return item.acceptedAnswers[0];
@@ -78,11 +80,15 @@ function WrittenQuestion({ item, result, ignoreAccents, targetLanguage, showHira
 export default function WrittenExercise({ exercises, title, exerciseType, targetLanguage = "es", showHiragana = false, backTo, onRoundComplete, renderPrompt, getSolutionText = defaultSolutionText }) {
   const round = useExerciseRound(exercises, { exerciseType, targetLanguage, onRoundComplete });
   const [ignoreAccents, setIgnoreAccents] = useState(true);
+  const [hiraganaVisible, setHiraganaVisible] = useState(showHiragana);
 
   return (
     <ExerciseFrame title={title} round={round} backTo={backTo}>
       {round.currentItem && (
         <>
+          {targetLanguage === "ja" && hasKanjiContent(round.currentItem) && (
+            <JapaneseReadingSettings checked={hiraganaVisible} onChange={setHiraganaVisible} />
+          )}
           {targetLanguage !== "ja" && (
             <AnswerSettings
               ignoreAccents={ignoreAccents}
@@ -97,7 +103,7 @@ export default function WrittenExercise({ exercises, title, exerciseType, target
             result={round.currentResult}
             ignoreAccents={ignoreAccents}
             targetLanguage={targetLanguage}
-            showHiragana={showHiragana}
+            showHiragana={hiraganaVisible}
             recordAnswer={round.recordAnswer}
             next={round.next}
             isLast={round.currentIndex === round.total - 1}

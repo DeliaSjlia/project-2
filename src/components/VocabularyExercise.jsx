@@ -3,6 +3,8 @@ import useExerciseRound from "../hooks/useExerciseRound";
 import ExerciseFrame from "./exercises/ExerciseFrame";
 import ExerciseSelection from "./exercises/ExerciseSelection";
 import JapaneseReading from "./exercises/JapaneseReading";
+import JapaneseReadingSettings from "./exercises/JapaneseReadingSettings";
+import { hasKanjiContent } from "../utils/japaneseReading";
 import { getVocabularySides } from "../utils/vocabularyDirection";
 import { getLanguage } from "../data/languages";
 
@@ -36,18 +38,22 @@ function VocabularyCard({ word, direction, onAnswer, showHiragana }) {
 
 function VocabularyRound({ words, targetLanguage, direction, showHiragana, backTo, onRoundComplete }) {
   const round = useExerciseRound(words, { exerciseType: "vocabulary", targetLanguage, onRoundComplete });
+  const [hiraganaVisible, setHiraganaVisible] = useState(showHiragana);
   const language = getLanguage(targetLanguage);
   const directionLabel = direction === "reverse" ? `${language.label} → Deutsch` : `Deutsch → ${language.label}`;
 
   return (
     <ExerciseFrame title={`Vokabeln üben · ${directionLabel}`} round={round} backTo={backTo} vocabulary>
+      {targetLanguage === "ja" && round.currentItem && hasKanjiContent(round.currentItem) && (
+        <JapaneseReadingSettings checked={hiraganaVisible} onChange={setHiraganaVisible} />
+      )}
       {round.currentItem && (
         <VocabularyCard
           key={`${round.roundNumber}:${round.currentIndex}`}
           word={round.currentItem}
           direction={direction}
           onAnswer={round.answerAndNext}
-          showHiragana={showHiragana}
+          showHiragana={hiraganaVisible}
         />
       )}
     </ExerciseFrame>

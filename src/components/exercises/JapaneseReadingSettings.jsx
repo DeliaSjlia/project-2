@@ -1,10 +1,11 @@
+import Toggle from "../ui/Toggle";
+
 export default function JapaneseReadingSettings({ checked, onChange }) {
   return (
-    <p>
-      <label>
-        <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-        Lesung in Hiragana anzeigen
-      </label>
-    </p>
+    <Toggle
+      label="Lesung in Hiragana anzeigen"
+      checked={checked}
+      onChange={(event) => onChange(event.target.checked)}
+    />
   );
 }

@@ -1,6 +1,8 @@
 import { useSearchParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import Button from "../ui/Button.jsx";
+import Checkbox from "../ui/Checkbox";
+import RadioGroup from "../ui/RadioGroup";
 import { learningDifficulties } from "../../data/learningDifficulties";
 import { getAvailableGroups, getSelectedGroupItems } from "../../utils/learningGroups";
 import { getLanguage } from "../../data/languages";
@@ -84,34 +86,6 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
         <>
           <h3>{difficultyLabel}: Wähle deine Themengruppen</h3>
           <p>Du übst alle Inhalte der ausgewählten Gruppen.</p>
-          {allowDirectionSelection && (
-            <fieldset>
-              <legend>Übersetzungsrichtung</legend>
-              <label>
-                <input
-                  type="radio"
-                  name="vocabulary-direction"
-                  value="forward"
-                  checked={direction === "forward"}
-                  onChange={() => updateSelection({ direction: "forward" })}
-                />
-                Deutsch → {language.label}
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="vocabulary-direction"
-                  value="reverse"
-                  checked={direction === "reverse"}
-                  onChange={() => updateSelection({ direction: "reverse" })}
-                />
-                {language.label} → Deutsch
-              </label>
-            </fieldset>
-          )}
-          {canShowHiragana && (
-            <JapaneseReadingSettings checked={showHiragana} onChange={(value) => updateSelection({ showHiragana: value })} />
-          )}
           <button type="button" onClick={() => updateSelection({ groupIds: difficultyGroups.map((group) => group.id) })}>
             Alle Gruppen auswählen
           </button>
@@ -119,18 +93,31 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
           <fieldset>
             <legend>Themengruppen</legend>
             {difficultyGroups.map((group) => (
-              <div key={group.id}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={selectedGroupIds.includes(group.id)}
-                    onChange={() => toggleGroup(group.id)}
-                  />
-                  {group.title} ({group.itemCount} Übungen)
-                </label>
-              </div>
+              <Checkbox
+                key={group.id}
+                name="topic"
+                value={group.id}
+                label={`${group.title} (${group.itemCount} Übungen)`}
+                checked={selectedGroupIds.includes(group.id)}
+                onChange={() => toggleGroup(group.id)}
+              />
             ))}
           </fieldset>
+          {allowDirectionSelection && (
+            <RadioGroup
+              legend="Übersetzungsrichtung"
+              name="vocabulary-direction"
+              value={direction}
+              onChange={(event) => updateSelection({ direction: event.target.value })}
+              options={[
+                { value: "forward", label: `Deutsch → ${language.label}` },
+                { value: "reverse", label: `${language.label} → Deutsch` },
+              ]}
+            />
+          )}
+          {canShowHiragana && (
+            <JapaneseReadingSettings checked={showHiragana} onChange={(value) => updateSelection({ showHiragana: value })} />
+          )}
           <p>{selectedItems.length} Übungen ausgewählt</p>
           <Button
             disabled={selectedItems.length === 0}

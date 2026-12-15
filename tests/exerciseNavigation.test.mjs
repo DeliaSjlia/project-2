@@ -87,7 +87,9 @@ test('back links navigate round to groups to difficulties to home for every exer
 
       const groups = render(groupsHref);
       assert.match(groups, /Wähle deine Themengruppen/);
-      assert.equal((groups.match(/type="checkbox" checked=""/g) ?? []).length, 2);
+      const selectedTopics = [...groups.matchAll(/<input\b[^>]*>/g)]
+        .filter(([input]) => input.includes('name="topic"') && input.includes('checked=""'));
+      assert.equal(selectedTopics.length, 2);
       const difficulties = render(backHref(groups));
       assert.match(difficulties, /Wähle eine Schwierigkeit/);
       const homeHref = backHref(difficulties);
@@ -118,5 +120,48 @@ test('invalid or unrelated groups cannot start a round from a URL', () => {
     }));
     assert.doesNotMatch(html, /Aufgabe 1 von/);
     assert.ok(backHref(html));
+  }
+});
+
+test('Japanese rounds offer a labelled reading switch when the current task has Kanji', () => {
+  for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
+    const html = render(getExerciseHref({
+      exerciseType, targetLanguage: 'ja', difficulty: 'medium',
+      groupIds: ['ja-medium-travel'], practice: true,
+    }));
+    assert.match(html, /role="switch"/);
+    assert.match(html, /Lesung in Hiragana anzeigen/);
+    assert.equal((html.match(/role="switch"/g) ?? []).length, 1);
+  }
+});
+
+test('kana-only beginner cloze tasks and non-Japanese rounds have no reading switch', () => {
+  const beginner = render(getExerciseHref({
+    exerciseType: 'missingWord', targetLanguage: 'ja', difficulty: 'beginner',
+    groupIds: ['ja-beginner-greetings'], practice: true,
+  }));
+  assert.doesNotMatch(beginner, /role="switch"/);
+  for (const targetLanguage of ['es', 'it']) {
+    const html = render(getExerciseHref({
+      exerciseType: 'translation', targetLanguage, difficulty: 'medium',
+      groupIds: [`${targetLanguage}-medium-travel`], practice: true,
+    }));
+    assert.doesNotMatch(html, /role="switch"/);
+  }
+});
+
+test('direction choices follow the topics and always include one selected native radio', () => {
+  for (const direction of ['forward', 'reverse']) {
+    const html = render(getExerciseHref({
+      exerciseType: 'vocabulary', targetLanguage: 'ja', difficulty: 'beginner',
+      groupIds: ['ja-beginner-food'], direction,
+    }));
+    assert.ok(html.indexOf('Themengruppen</legend>') < html.indexOf('Übersetzungsrichtung</legend>'));
+    const radios = [...html.matchAll(/<input\b[^>]*>/g)]
+      .map(([input]) => input).filter(input => input.includes('type="radio"'));
+    assert.equal(radios.length, 2);
+    const selected = radios.filter(input => input.includes('checked=""'));
+    assert.equal(selected.length, 1);
+    assert.ok(selected[0].includes(`value="${direction}"`));
   }
 });

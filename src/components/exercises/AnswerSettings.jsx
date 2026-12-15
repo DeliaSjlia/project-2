@@ -1,17 +1,15 @@
+import Checkbox from "../ui/Checkbox";
+
 export default function AnswerSettings({ ignoreAccents, onChange, disabled, targetLanguage = "es" }) {
   return (
-    <p>
-      <label>
-        <input
-          type="checkbox"
-          checked={ignoreAccents}
-          onChange={(event) => onChange(event.target.checked)}
-          disabled={disabled}
-        />
-        {targetLanguage === "it"
-          ? "Akzente ignorieren (z. B. caffe statt caffè)"
-          : "Akzente ignorieren (z. B. dias statt días; ñ bleibt erforderlich)"}
-      </label>
-    </p>
+    <Checkbox
+      label="Akzente ignorieren"
+      description={targetLanguage === "it"
+        ? "Zum Beispiel caffe statt caffè."
+        : "Zum Beispiel dias statt días; ñ bleibt erforderlich."}
+      checked={ignoreAccents}
+      onChange={(event) => onChange(event.target.checked)}
+      disabled={disabled}
+    />
   );
 }

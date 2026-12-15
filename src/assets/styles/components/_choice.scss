@@ -1,0 +1,185 @@
+.c-choice {
+  --choice-width: 1.25rem;
+  --choice-height: 1.25rem;
+  --choice-gap: calc(var(--space-unit) * 3);
+
+  min-inline-size: 0;
+}
+
+.c-choice__label {
+  display: flex;
+  align-items: center;
+  gap: var(--choice-gap);
+  min-block-size: 2.75rem;
+  padding-block: calc(var(--space-unit) * 2);
+  color: var(--c-heading);
+  cursor: pointer;
+}
+
+.c-choice__control {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  inline-size: var(--choice-width);
+  block-size: var(--choice-height);
+}
+
+.c-choice__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.c-choice__indicator {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 2px solid var(--c-primary);
+  border-radius: 4px;
+  background: var(--c-bg);
+  pointer-events: none;
+}
+
+.c-choice__indicator::after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+}
+
+.c-choice--checkbox .c-choice__indicator::after {
+  inset: 0;
+  background: var(--c-bg);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l4 4 8-8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.c-choice--checkbox .c-choice__input:checked + .c-choice__indicator {
+  background: var(--c-primary);
+}
+
+.c-choice__input:checked + .c-choice__indicator::after {
+  opacity: 1;
+}
+
+.c-choice--radio .c-choice__indicator {
+  border-radius: 50%;
+}
+
+.c-choice--radio .c-choice__indicator::after {
+  display: none;
+}
+
+.c-choice--radio .c-choice__input:checked + .c-choice__indicator {
+  // Draw the dot in the same box as the ring so both share one centre.
+  background-image: radial-gradient(circle at center, var(--c-primary) 0 0.25rem, transparent calc(0.25rem + 0.5px));
+  background-origin: border-box;
+}
+
+.c-choice--toggle {
+  --choice-width: 2.75rem;
+  --choice-height: 1.5rem;
+}
+
+.c-choice--toggle .c-choice__indicator {
+  border-radius: 999px;
+  background: var(--c-secondary);
+}
+
+.c-choice--toggle .c-choice__indicator::after {
+  inset-block-start: 50%;
+  inset-inline-start: 2px;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--c-primary);
+  opacity: 1;
+  transform: translateY(-50%);
+  transition: inset-inline-start 120ms ease;
+}
+
+.c-choice--toggle .c-choice__input:checked + .c-choice__indicator {
+  background: var(--c-primary);
+}
+
+.c-choice--toggle .c-choice__input:checked + .c-choice__indicator::after {
+  inset-inline-start: calc(100% - 1rem - 2px);
+  background: var(--c-bg);
+}
+
+.c-choice__input:focus-visible + .c-choice__indicator {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.c-choice__label:has(.c-choice__input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.c-choice__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.c-choice__description {
+  margin-inline-start: calc(var(--choice-width) + var(--choice-gap));
+  color: var(--c-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.c-radio-group {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.c-radio-group__legend {
+  margin-block-end: calc(var(--space-unit) * 2);
+  color: var(--c-heading);
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-radio-group__description {
+  margin-block-end: calc(var(--space-unit) * 2);
+  color: var(--c-muted);
+}
+
+.c-radio-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space-unit) * 2) calc(var(--space-unit) * 6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-choice__indicator::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .c-choice__input {
+    position: static;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    opacity: 1;
+    appearance: auto;
+  }
+
+  .c-choice__indicator {
+    display: none;
+  }
+
+  .c-choice__input:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .c-choice__label:has(.c-choice__input:disabled) {
+    color: GrayText;
+    opacity: 1;
+  }
+}
