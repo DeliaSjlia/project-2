@@ -1,13 +1,65 @@
+main:has(.auth-page) {
+  max-width: none;
+  padding-block-start: 0;
+  padding-inline: 0;
+}
+
 .auth-page {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.auth-banner {
+  position: relative;
+  align-self: stretch;
+  inline-size: 100%;
+  block-size: min(15rem, 40vw);
+  overflow: hidden;
+  background: var(--c-bg);
+  text-align: center;
+}
+
+.auth-banner__image {
+  position: absolute;
+  inset-block-start: 40%;
+  inset-inline-start: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  transform: translateY(-40%);
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.auth-banner__title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem 1.5rem;
+  color: var(--c-heading);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.auth-banner .auth-banner__theme-toggle {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: clamp(1rem, 3vw, 2rem);
+  z-index: 1;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: min(100%, 420px);
+  width: min(calc(100% - 48px), 420px);
 }
 
 .auth-form label {

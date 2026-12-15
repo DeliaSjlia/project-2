@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router";
+import { matchPath, Navigate, Route, Routes, useLocation } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SignedOutRoute from "./components/SignedOutRoute.jsx";
@@ -13,13 +13,16 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 
 export default function App() {
+  const { pathname } = useLocation();
+  const isAuthPage = ["/login", "/login/password", "/register", "/forgot-password"]
+    .some((path) => matchPath(path, pathname));
   const { user, isLoading: authLoading } = useAuth();
   const userId = user?.uid;
   const saving = useCompletionSaver(userId);
 
   return (
     <>
-      <Header />
+      {!isAuthPage && <Header />}
 
       <main>
         <CompletionSaveStatus attempts={saving.attempts} onRetry={saving.retry} />

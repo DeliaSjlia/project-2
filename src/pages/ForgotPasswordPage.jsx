@@ -1,3 +1,4 @@
+import AuthLayout from "../components/AuthLayout.jsx";
 import Button from "../components/ui/Button.jsx";
 import { useLocation } from "react-router";
 import { useForgotPasswordForm } from "../hooks/useForgotPasswordForm.js";
@@ -8,7 +9,7 @@ export default function ForgotPasswordPage() {
     useForgotPasswordForm(location.state?.email ?? "");
 
   return (
-    <section className="auth-page">
+    <AuthLayout>
       <form className="auth-form" onSubmit={submit}>
         <h1>Passwort zurücksetzen</h1>
         <p>
@@ -44,6 +45,6 @@ export default function ForgotPasswordPage() {
           </Button>
         </div>
       </form>
-    </section>
+    </AuthLayout>
   );
 }

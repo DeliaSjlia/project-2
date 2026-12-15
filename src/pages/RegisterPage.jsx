@@ -1,3 +1,4 @@
+import AuthLayout from "../components/AuthLayout.jsx";
 import Button from "../components/ui/Button.jsx";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import AuthEmail from "../components/AuthEmail.jsx";
@@ -31,7 +32,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="auth-page">
+    <AuthLayout>
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Konto erstellen</h1>
 
@@ -78,6 +79,6 @@ export default function RegisterPage() {
           Konto erstellen
         </Button>
       </form>
-    </section>
+    </AuthLayout>
   );
 }
