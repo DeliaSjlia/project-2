@@ -1,14 +1,56 @@
-import { useSearchParams } from "react-router";
+import { useId, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import Button from "../ui/Button.jsx";
-import Checkbox from "../ui/Checkbox";
-import RadioGroup from "../ui/RadioGroup";
+import FormControl from "../ui/FormControl";
+import ControlGroup from "../ui/ControlGroup";
 import { learningDifficulties } from "../../data/learningDifficulties";
 import { getAvailableGroups, getSelectedGroupItems } from "../../utils/learningGroups";
 import { getLanguage } from "../../data/languages";
 import { defaultHiraganaHelp, hasKanjiContent } from "../../utils/japaneseReading";
 import JapaneseReadingSettings from "./JapaneseReadingSettings";
 import { getExerciseHref, getExerciseSearch } from "../../utils/exerciseNavigation";
+import styles from "./ExerciseSelection.module.css";
+
+function DifficultySelection({ availableGroups, exerciseType, targetLanguage, difficultyDescriptions }) {
+  const [selectedDifficulty, setSelectedDifficulty] = useState(null);
+  const name = useId();
+  const navigate = useNavigate();
+  const canContinue = availableGroups.some((group) => group.difficulty === selectedDifficulty);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!canContinue) return;
+    navigate(getExerciseHref({ exerciseType, targetLanguage, difficulty: selectedDifficulty }));
+  }
+
+  return (
+    <form className={styles.difficultySelection} onSubmit={handleSubmit}>
+      <ControlGroup legend="Wähle eine Schwierigkeit" layout="grid">
+        {learningDifficulties.map((entry) => {
+          const count = availableGroups.filter((group) => group.difficulty === entry.id).length;
+          return (
+            <FormControl
+              key={entry.id}
+              type="radio"
+              appearance="select-grid"
+              name={name}
+              value={entry.id}
+              label={`${entry.label} (${count} Gruppen)`}
+              description={difficultyDescriptions?.[entry.id]}
+              checked={selectedDifficulty === entry.id}
+              onChange={(event) => setSelectedDifficulty(event.target.value)}
+              disabled={count === 0}
+              required
+            />
+          );
+        })}
+      </ControlGroup>
+      {availableGroups.length === 0 && <p>Es sind noch keine Lerngruppen mit Übungen vorhanden.</p>}
+      <Button type="submit" disabled={!canContinue}>Weiter</Button>
+    </form>
+  );
+}
 
 export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, allowReadingSelection = true, difficultyDescriptions, children }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -63,25 +105,13 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
       </Button>
       <h2>{title} · {language.label}</h2>
       {difficulty === null ? (
-        <>
-          <h3>Wähle eine Schwierigkeit</h3>
-          {learningDifficulties.map((entry) => {
-            const count = availableGroups.filter((group) => group.difficulty === entry.id).length;
-            return (
-              <div key={entry.id}>
-                <Button
-                  variant="plain"
-                  disabled={count === 0}
-                  to={getExerciseHref({ exerciseType, targetLanguage, difficulty: entry.id })}
-                >
-                  {entry.label} ({count} Gruppen)
-                </Button>
-                {difficultyDescriptions?.[entry.id] && <p>{difficultyDescriptions[entry.id]}</p>}
-              </div>
-            );
-          })}
-          {availableGroups.length === 0 && <p>Es sind noch keine Lerngruppen mit Übungen vorhanden.</p>}
-        </>
+        <DifficultySelection
+          key={`${targetLanguage}:${exerciseType}`}
+          availableGroups={availableGroups}
+          exerciseType={exerciseType}
+          targetLanguage={targetLanguage}
+          difficultyDescriptions={difficultyDescriptions}
+        />
       ) : (
         <>
           <h3>{difficultyLabel}: Wähle deine Themengruppen</h3>
@@ -90,11 +120,11 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
             Alle Gruppen auswählen
           </button>
           <button type="button" onClick={() => updateSelection({ groupIds: [] })}>Auswahl aufheben</button>
-          <fieldset>
-            <legend>Themengruppen</legend>
+          <ControlGroup legend="Themengruppen" layout="stack">
             {difficultyGroups.map((group) => (
-              <Checkbox
+              <FormControl
                 key={group.id}
+                type="checkbox"
                 name="topic"
                 value={group.id}
                 label={`${group.title} (${group.itemCount} Übungen)`}
@@ -102,18 +132,24 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
                 onChange={() => toggleGroup(group.id)}
               />
             ))}
-          </fieldset>
+          </ControlGroup>
           {allowDirectionSelection && (
-            <RadioGroup
-              legend="Übersetzungsrichtung"
-              name="vocabulary-direction"
-              value={direction}
-              onChange={(event) => updateSelection({ direction: event.target.value })}
-              options={[
+            <ControlGroup legend="Übersetzungsrichtung">
+              {[
                 { value: "forward", label: `Deutsch → ${language.label}` },
                 { value: "reverse", label: `${language.label} → Deutsch` },
-              ]}
-            />
+              ].map((option) => (
+                <FormControl
+                  key={option.value}
+                  type="radio"
+                  name="vocabulary-direction"
+                  value={option.value}
+                  label={option.label}
+                  checked={direction === option.value}
+                  onChange={(event) => updateSelection({ direction: event.target.value })}
+                />
+              ))}
+            </ControlGroup>
           )}
           {canShowHiragana && (
             <JapaneseReadingSettings checked={showHiragana} onChange={(value) => updateSelection({ showHiragana: value })} />

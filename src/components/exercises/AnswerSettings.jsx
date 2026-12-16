@@ -1,8 +1,9 @@
-import Checkbox from "../ui/Checkbox";
+import FormControl from "../ui/FormControl";
 
 export default function AnswerSettings({ ignoreAccents, onChange, disabled, targetLanguage = "es" }) {
   return (
-    <Checkbox
+    <FormControl
+      type="checkbox"
       label="Akzente ignorieren"
       description={targetLanguage === "it"
         ? "Zum Beispiel caffe statt caffè."
