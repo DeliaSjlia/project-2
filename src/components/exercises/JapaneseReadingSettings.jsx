@@ -1,8 +1,10 @@
-import Toggle from "../ui/Toggle";
+import FormControl from "../ui/FormControl";
 
 export default function JapaneseReadingSettings({ checked, onChange }) {
   return (
-    <Toggle
+    <FormControl
+      type="checkbox"
+      appearance="switch"
       label="Lesung in Hiragana anzeigen"
       checked={checked}
       onChange={(event) => onChange(event.target.checked)}
