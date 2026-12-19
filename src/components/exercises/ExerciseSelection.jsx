@@ -10,18 +10,25 @@ import { defaultHiraganaHelp, hasKanjiContent } from "../../utils/japaneseReadin
 import JapaneseReadingSettings from "./JapaneseReadingSettings";
 import { getExerciseHref, getExerciseSearch } from "../../utils/exerciseNavigation";
 
-export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, allowReadingSelection = true, difficultyDescriptions, children }) {
+// ownLevel (optional) adds the user's own content as a level next to the difficulties:
+// { id, label, notice, section }. The level is listed only while it has content. The
+// notice is shown below the difficulties (e.g. a failed load), the section in place of
+// the settings while there is nothing to practise (loading, failed or empty).
+export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, allowReadingSelection = true, difficultyDescriptions, ownLevel, children }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedDifficulty = searchParams.get("difficulty");
-  const difficulty = learningDifficulties.some((entry) => entry.id === requestedDifficulty)
-    ? requestedDifficulty
-    : null;
+  const level = [...learningDifficulties, ...(ownLevel ? [ownLevel] : [])]
+    .find((entry) => entry.id === requestedDifficulty);
+  const difficulty = level?.id ?? null;
+  const isOwnLevel = difficulty !== null && difficulty === ownLevel?.id;
   const language = getLanguage(targetLanguage);
   const availableGroups = getAvailableGroups(items, groups, targetLanguage);
   const difficultyGroups = availableGroups.filter((group) => group.difficulty === difficulty);
-  const difficultyLabel = learningDifficulties.find((entry) => entry.id === difficulty)?.label;
-  const selectedGroupIds = searchParams.getAll("group")
-    .filter((id) => difficultyGroups.some((group) => group.id === id));
+  const ownGroup = ownLevel && availableGroups.find((group) => group.difficulty === ownLevel.id);
+  // Own content is a single group, so there is nothing to choose.
+  const selectedGroupIds = isOwnLevel
+    ? difficultyGroups.map((group) => group.id)
+    : searchParams.getAll("group").filter((id) => difficultyGroups.some((group) => group.id === id));
   const requestedShowHiragana = targetLanguage === "ja" && (
     searchParams.has("hiragana")
       ? searchParams.get("hiragana") === "1"
@@ -34,7 +41,7 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
   const readingItems = selectedItems.length > 0
     ? selectedItems
     : getSelectedGroupItems(items, groups, difficulty, difficultyGroups.map((group) => group.id), targetLanguage);
-  const canShowHiragana = allowReadingSelection && targetLanguage === "ja" && readingItems.some(hasKanjiContent);
+  const canShowHiragana = allowReadingSelection && targetLanguage === "ja" && readingItems.some((item) => item.hiragana && hasKanjiContent(item));
   const showHiragana = allowReadingSelection && requestedShowHiragana;
   const selection = { exerciseType, targetLanguage, difficulty, groupIds: selectedGroupIds, showHiragana, direction };
 
@@ -80,29 +87,47 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
               </div>
             );
           })}
-          {availableGroups.length === 0 && <p>Es sind noch keine Lerngruppen mit Übungen vorhanden.</p>}
+          {availableGroups.every((group) => group.difficulty === ownLevel?.id) && (
+            <p>Es sind noch keine Lerngruppen mit Übungen vorhanden.</p>
+          )}
+          {ownGroup && (
+            <div>
+              <Button variant="plain" to={getExerciseHref({ exerciseType, targetLanguage, difficulty: ownLevel.id })}>
+                {ownLevel.label} ({ownGroup.itemCount} {ownGroup.itemCount === 1 ? "Wort" : "Wörter"})
+              </Button>
+            </div>
+          )}
+          {ownLevel?.notice}
         </>
+      ) : isOwnLevel && selectedItems.length === 0 ? (
+        ownLevel.section
       ) : (
         <>
-          <h3>{difficultyLabel}: Wähle deine Themengruppen</h3>
-          <p>Du übst alle Inhalte der ausgewählten Gruppen.</p>
-          <button type="button" onClick={() => updateSelection({ groupIds: difficultyGroups.map((group) => group.id) })}>
-            Alle Gruppen auswählen
-          </button>
-          <button type="button" onClick={() => updateSelection({ groupIds: [] })}>Auswahl aufheben</button>
-          <fieldset>
-            <legend>Themengruppen</legend>
-            {difficultyGroups.map((group) => (
-              <Checkbox
-                key={group.id}
-                name="topic"
-                value={group.id}
-                label={`${group.title} (${group.itemCount} Übungen)`}
-                checked={selectedGroupIds.includes(group.id)}
-                onChange={() => toggleGroup(group.id)}
-              />
-            ))}
-          </fieldset>
+          {isOwnLevel ? (
+            <h3>{level.label}</h3>
+          ) : (
+            <>
+              <h3>{level.label}: Wähle deine Themengruppen</h3>
+              <p>Du übst alle Inhalte der ausgewählten Gruppen.</p>
+              <button type="button" onClick={() => updateSelection({ groupIds: difficultyGroups.map((group) => group.id) })}>
+                Alle Gruppen auswählen
+              </button>
+              <button type="button" onClick={() => updateSelection({ groupIds: [] })}>Auswahl aufheben</button>
+              <fieldset>
+                <legend>Themengruppen</legend>
+                {difficultyGroups.map((group) => (
+                  <Checkbox
+                    key={group.id}
+                    name="topic"
+                    value={group.id}
+                    label={`${group.title} (${group.itemCount} Übungen)`}
+                    checked={selectedGroupIds.includes(group.id)}
+                    onChange={() => toggleGroup(group.id)}
+                  />
+                ))}
+              </fieldset>
+            </>
+          )}
           {allowDirectionSelection && (
             <RadioGroup
               legend="Übersetzungsrichtung"

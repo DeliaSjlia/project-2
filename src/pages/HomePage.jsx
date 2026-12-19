@@ -3,8 +3,8 @@ import ExerciseCard from "../components/ExerciseCard";
 import Teaser from "../components/Teaser";
 import LanguagePicker from "../components/LanguagePicker";
 import LearningDashboard from "../components/LearningDashboard";
-import { exerciseCards } from "../data/exerciseCards";
-import { getExerciseHref } from "../utils/exerciseNavigation";
+import { exerciseCards, ownVocabularyCard } from "../data/exerciseCards";
+import { getExerciseHref, getOwnVocabularyHref } from "../utils/exerciseNavigation";
 import {
   loadSelectedLanguage,
   saveSelectedLanguage,
@@ -48,6 +48,14 @@ export default function HomePage({ userId, authLoading }) {
                 to={getExerciseHref({ exerciseType: id, targetLanguage: selectedLanguage })}
               />
             ))}
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>Deine eigenen Vokabeln</h2>
+
+          <div className="c-card-grid">
+            <ExerciseCard {...ownVocabularyCard} to={getOwnVocabularyHref(selectedLanguage)} />
           </div>
         </section>
 

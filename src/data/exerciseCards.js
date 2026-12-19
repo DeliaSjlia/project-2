@@ -25,3 +25,10 @@ export const exerciseCards = [
     actionLabel: "Lückentext üben",
   },
 ];
+
+// On the start page, in a section of its own: adding words is not an exercise.
+export const ownVocabularyCard = {
+  title: "Eigene Vokabeln",
+  description: "Lege Wörter an, die du lernen möchtest. Sie erscheinen als eigene Gruppe in der Vokabelübung.",
+  actionLabel: "Vokabeln hinzufügen",
+};

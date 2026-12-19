@@ -7,6 +7,9 @@ import JapaneseReadingSettings from "./exercises/JapaneseReadingSettings";
 import { hasKanjiContent } from "../utils/japaneseReading";
 import { getVocabularySides } from "../utils/vocabularyDirection";
 import { getLanguage } from "../data/languages";
+import OwnWordsSection from "./ownVocabulary/OwnWordsSection.jsx";
+import useUserWords from "../hooks/useUserWords.js";
+import { getOwnGroup, ownLevelId, toOwnGroupItems } from "../utils/userVocabulary.js";
 
 function VocabularyCard({ word, direction, onAnswer, showHiragana }) {
   const [isFlipped, setIsFlipped] = useState(false);
@@ -44,7 +47,7 @@ function VocabularyRound({ words, targetLanguage, direction, showHiragana, backT
 
   return (
     <ExerciseFrame title={`Vokabeln üben · ${directionLabel}`} round={round} backTo={backTo} vocabulary>
-      {targetLanguage === "ja" && round.currentItem && hasKanjiContent(round.currentItem) && (
+      {targetLanguage === "ja" && round.currentItem?.hiragana && hasKanjiContent(round.currentItem) && (
         <JapaneseReadingSettings checked={hiraganaVisible} onChange={setHiraganaVisible} />
       )}
       {round.currentItem && (
@@ -60,9 +63,28 @@ function VocabularyRound({ words, targetLanguage, direction, showHiragana, backT
   );
 }
 
-export default function VocabularyExercise({ words = [], groups, targetLanguage = "es", onRoundComplete }) {
+export default function VocabularyExercise({ words = [], groups, targetLanguage = "es", userId, onRoundComplete }) {
+  const own = useUserWords(userId, targetLanguage);
+  // Own words belong to an account, so there are none without one.
+  const ownLevel = userId
+    ? {
+        id: ownLevelId,
+        label: "Eigene Vokabeln",
+        notice: <OwnWordsSection {...own} targetLanguage={targetLanguage} onlyErrors />,
+        section: <OwnWordsSection {...own} targetLanguage={targetLanguage} />,
+      }
+    : undefined;
+
   return (
-    <ExerciseSelection title="Vokabeln üben" exerciseType="vocabulary" items={words} groups={groups} targetLanguage={targetLanguage} allowDirectionSelection>
+    <ExerciseSelection
+      title="Vokabeln üben"
+      exerciseType="vocabulary"
+      items={[...words, ...toOwnGroupItems(own.words ?? [])]}
+      groups={[...groups, getOwnGroup(targetLanguage)]}
+      ownLevel={ownLevel}
+      targetLanguage={targetLanguage}
+      allowDirectionSelection
+    >
       {(selectedItems, selectionHref, settings) => (
         <VocabularyRound
           key={selectionHref}

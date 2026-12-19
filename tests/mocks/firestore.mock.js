@@ -1,17 +1,21 @@
-// Minimal stand-in for "firebase/firestore" reads. Tests fill `firestoreMock`.
+// Minimal stand-in for "firebase/firestore". Tests fill `firestoreMock`.
 export const firestoreMock = {
   collections: {},
   reads: [],
   failNextRead: false,
+  writes: [],
+  subscriptions: [],
   reset() {
     this.collections = {};
     this.reads = [];
     this.failNextRead = false;
+    this.writes = [];
+    this.subscriptions = [];
   },
 };
 
-export function collection(_db, name) {
-  return { name };
+export function collection(_db, ...path) {
+  return { name: path.join('/') };
 }
 
 export function where(field, op, value) {
@@ -32,4 +36,28 @@ export async function getDocs({ name, condition }) {
     .filter((entry) => entry[condition.field] === condition.value)
     .map(({ id, ...data }) => ({ id, data: () => data }));
   return { docs };
+}
+
+export function doc(_db, ...path) {
+  return { name: path.join('/') };
+}
+
+export function serverTimestamp() {
+  return 'server-timestamp';
+}
+
+export async function addDoc({ name }, data) {
+  firestoreMock.writes.push({ type: 'add', name, data });
+  return { id: 'new-id' };
+}
+
+export async function deleteDoc({ name }) {
+  firestoreMock.writes.push({ type: 'delete', name });
+}
+
+// Tests send snapshots and errors through the recorded callbacks.
+export function onSnapshot(reference, onNext, onError) {
+  const subscription = { reference, onNext, onError, active: true };
+  firestoreMock.subscriptions.push(subscription);
+  return () => { subscription.active = false; };
 }

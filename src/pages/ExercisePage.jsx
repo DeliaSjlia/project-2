@@ -53,6 +53,7 @@ export default function ExercisePage({ userId, onRoundComplete }) {
       {...{ [itemsProp]: content[contentKey] }}
       groups={content.groups}
       targetLanguage={language}
+      userId={userId}
       onRoundComplete={onRoundComplete}
     />
   );

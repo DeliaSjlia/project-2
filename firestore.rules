@@ -39,5 +39,28 @@ service cloud.firestore {
         && request.resource.data.savedAt == request.time;
       // Completed rounds are immutable. Retries read the existing document instead of updating it.
     }
+
+    // Words a user adds for themselves. Limits match src/utils/userVocabulary.js.
+    match /users/{userId}/vocabulary/{wordId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isWordText(value) {
+        return value is string && value.trim().size() > 0 && value.size() <= 200;
+      }
+
+      allow read, delete: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.keys().hasAll(['sourceText', 'targetText', 'targetLanguage', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['sourceText', 'targetText', 'targetLanguage', 'hiragana', 'createdAt'])
+        && isWordText(request.resource.data.sourceText)
+        && isWordText(request.resource.data.targetText)
+        && request.resource.data.targetLanguage in ['es', 'it', 'ja']
+        && (!('hiragana' in request.resource.data)
+          || (request.resource.data.targetLanguage == 'ja' && isWordText(request.resource.data.hiragana)))
+        && request.resource.data.createdAt == request.time;
+      // Words cannot be edited yet: delete and add again.
+    }
   }
 }
