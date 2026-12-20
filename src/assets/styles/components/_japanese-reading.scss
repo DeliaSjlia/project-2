@@ -1,14 +1,14 @@
-.word {
+.c-japanese-reading__word {
   display: inline-block;
   position: relative;
   max-inline-size: 100%;
 }
 
-.word[data-open="true"] {
+.c-japanese-reading__word[data-open="true"] {
   z-index: 2;
 }
 
-.trigger {
+.c-japanese-reading__trigger {
   min-block-size: 24px;
   border-radius: 3px;
   font: inherit;
@@ -17,24 +17,24 @@
   cursor: help;
 }
 
-.kanji {
+.c-japanese-reading__kanji {
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
 }
 
-.trigger:hover {
+.c-japanese-reading__trigger:hover {
   background: var(--c-secondary);
 }
 
-.trigger:focus-visible {
+.c-japanese-reading__trigger:focus-visible {
   outline: 3px solid var(--c-focus);
   outline-offset: 3px;
   background: var(--c-secondary);
 }
 
-.tooltip {
+.c-japanese-reading__tooltip {
   position: absolute;
   inset-block-start: 100%;
   inset-inline-start: 50%;
@@ -52,11 +52,11 @@
   overflow-wrap: anywhere;
   box-shadow: 0 3px 8px rgb(0 0 0 / 15%);
 }
-.reading {
+.c-japanese-reading__ruby {
   ruby-align: center;
 }
 
-.reading rt {
+.c-japanese-reading__ruby rt {
   font-size: 0.65em;
   font-weight: normal;
 }

@@ -1,9 +1,9 @@
-.content {
+.c-home {
   display: grid;
   gap: calc(var(--space-unit) * 10);
 }
 
-.section {
+.c-home__section {
   display: grid;
   gap: calc(var(--space-unit) * 4);
 }

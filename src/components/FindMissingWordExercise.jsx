@@ -7,11 +7,11 @@ import JapaneseReadingSettings from "./exercises/JapaneseReadingSettings";
 import Button from "./ui/Button";
 import { evaluateClozeAnswers, getClozeParts } from "../utils/clozeExercise";
 import { formatJapaneseChoice, hasKanjiContent } from "../utils/japaneseReading";
-import styles from "./FindMissingWordExercise.module.css";
 
 function ClozeQuestion({ item, result, targetLanguage, showHiragana, recordAnswer, next, isLast }) {
   const [answers, setAnswers] = useState(() => item.gaps.map(() => ""));
   const questionId = useId();
+  const instructionsId = `${questionId}-instructions`;
   const checked = result !== null;
   const evaluation = evaluateClozeAnswers(item, answers);
   const readings = targetLanguage === "ja" ? item.kanjiReadings : undefined;
@@ -24,16 +24,16 @@ function ClozeQuestion({ item, result, targetLanguage, showHiragana, recordAnswe
 
   return (
     <>
-      <form onSubmit={handleCheck} className={styles.form}>
+      <form onSubmit={handleCheck} className="c-cloze__form">
         <div>
           <h3 lang={targetLanguage}><JapaneseReadingText text={item.title} readings={readings} showReadings={showHiragana} /></h3>
-          <p id={`${questionId}-instructions`}>Lies den Text und wähle für jede Lücke das passende Wort aus.</p>
-          <p className={styles.meta}>{item.gaps.length} Lücken · je {item.gaps[0].options.length} Wörter zur Auswahl</p>
+          <p id={instructionsId}>Lies den Text und wähle für jede Lücke das passende Wort aus.</p>
+          <p className="c-cloze__meta">{item.gaps.length} Lücken · je {item.gaps[0].options.length} Wörter zur Auswahl</p>
           {!showHiragana && readings && Object.keys(readings).length > 0 && (
-            <p className={styles.meta}>Unterstrichene Wörter: Lesung per Maus, Tastatur oder Antippen anzeigen. Mit Escape schließen.</p>
+            <p className="c-cloze__meta">Unterstrichene Wörter: Lesung per Maus, Tastatur oder Antippen anzeigen. Mit Escape schließen.</p>
           )}
         </div>
-        <p lang={targetLanguage} className={styles.passage}>
+        <p lang={targetLanguage} className="c-cloze__passage">
           {getClozeParts(item.text).map((part, partIndex) => {
             if (part.text !== undefined) return <JapaneseReadingText key={partIndex} text={part.text} readings={readings} showReadings={showHiragana} />;
             const index = part.gapIndex;
@@ -41,16 +41,16 @@ function ClozeQuestion({ item, result, targetLanguage, showHiragana, recordAnswe
             const correct = checked && evaluation.correctGaps[index];
             const feedbackId = `${questionId}-feedback-${index}`;
             return (
-              <span key={partIndex} className={styles.gap}>
+              <span key={partIndex} className="c-cloze__gap">
                 <select
                   aria-label={`Lücke ${index + 1}`}
-                  aria-describedby={`${questionId}-instructions${checked ? ` ${feedbackId}` : ""}`}
+                  aria-describedby={checked ? `${instructionsId} ${feedbackId}` : instructionsId}
                   aria-invalid={checked && !correct ? true : undefined}
                   name={`gap-${index + 1}`}
                   value={answers[index]}
                   disabled={checked}
                   required
-                  className={styles.select}
+                  className="c-cloze__select"
                   data-result={checked ? (correct ? "correct" : "incorrect") : undefined}
                   onChange={(event) => {
                     const value = event.target.value;
@@ -65,9 +65,9 @@ function ClozeQuestion({ item, result, targetLanguage, showHiragana, recordAnswe
                   ))}
                 </select>
                 {checked && (
-                  <span id={feedbackId} lang="de" className={styles.feedback}>
+                  <span id={feedbackId} lang="de" className="c-cloze__feedback">
                     {correct ? "✓" : "✗"}
-                    <span className={styles.srOnly}>{correct ? " Richtig" : " Richtig ist: "}</span>
+                    <span className="u-visually-hidden">{correct ? " Richtig" : " Richtig ist: "}</span>
                     {!correct && (
                       <span lang={targetLanguage}>
                         {" → "}{targetLanguage === "ja" ? formatJapaneseChoice(gap.answer, gap.readings) : gap.answer}
@@ -82,7 +82,7 @@ function ClozeQuestion({ item, result, targetLanguage, showHiragana, recordAnswe
         <p>{answers.filter(Boolean).length} von {item.gaps.length} Lücken ausgefüllt</p>
         <Button type="submit" disabled={!evaluation.complete || checked}>Text prüfen</Button>
       </form>
-      <div role="status" className={styles.result}>
+      <div role="status" className="c-cloze__result">
         {checked && (
           <p>{evaluation.correct ? "Alles richtig! ✓" : `${evaluation.correctCount} von ${item.gaps.length} Lücken richtig.`}</p>
         )}
@@ -97,8 +97,8 @@ function ClozeRound({ exercises, targetLanguage, showHiragana = false, backTo, o
   const [hiraganaVisible, setHiraganaVisible] = useState(showHiragana);
   return (
     <ExerciseFrame title="Lückentext" round={round} backTo={backTo}>
-      {targetLanguage === "ja" && round.currentItem && hasKanjiContent(round.currentItem) && (
-        <JapaneseReadingSettings checked={hiraganaVisible} onChange={setHiraganaVisible} />
+      {targetLanguage === "ja" && round.currentItem && (
+        <JapaneseReadingSettings checked={hiraganaVisible} disabled={!hasKanjiContent(round.currentItem)} onChange={setHiraganaVisible} />
       )}
       {round.currentItem && (
         <ClozeQuestion
@@ -124,17 +124,17 @@ export default function FindMissingWordExercise({ exercises = [], groups, target
       items={exercises}
       groups={groups}
       targetLanguage={targetLanguage}
-      allowReadingSelection={false}
       difficultyDescriptions={{
         beginner: `Kurze Texte mit 3 Lücken und je 2 einfachen Wörtern zur Auswahl.${targetLanguage === "ja" ? " Ohne Kanji – nur Hiragana und Katakana." : ""}`,
         medium: "Längere Texte mit 4 Lücken und je 3 Wörtern zur Auswahl.",
         hard: "Anspruchsvolle Texte mit 6 Lücken und je 4 ähnlichen Wörtern oder Wortformen zur Auswahl.",
       }}
     >
-      {(selectedItems, selectionHref) => (
+      {(selectedItems, selectionHref, settings) => (
         <ClozeRound
           key={selectionHref}
           targetLanguage={targetLanguage}
+          showHiragana={settings.showHiragana}
           exercises={selectedItems}
           backTo={selectionHref}
           onRoundComplete={onRoundComplete}

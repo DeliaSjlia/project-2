@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, useReducer, useRef } from "react";
 import { containsKanji, getJapaneseReadingParts } from "../../utils/japaneseReading";
 import { initialReadingTooltip, isReadingTooltipOpen, readingTooltipReducer } from "../../utils/readingTooltip";
-import styles from "./JapaneseReadingText.module.css";
 
 function ReadingWord({ word, reading }) {
   const [state, dispatch] = useReducer(readingTooltipReducer, initialReadingTooltip);
@@ -44,7 +43,7 @@ function ReadingWord({ word, reading }) {
   return (
     <span
       ref={wrapperRef}
-      className={styles.word}
+      className="c-japanese-reading__word"
       data-open={open ? "true" : undefined}
       onPointerEnter={(event) => {
         if (event.pointerType !== "touch") dispatch({ type: "enter" });
@@ -54,17 +53,17 @@ function ReadingWord({ word, reading }) {
       <button
         type="button"
         lang="ja"
-        className={styles.trigger}
+        className="c-japanese-reading__trigger"
         aria-describedby={tooltipId}
         onFocus={() => dispatch({ type: "focus" })}
         onBlur={() => dispatch({ type: "blur" })}
         onClick={() => dispatch({ type: "toggle" })}
       >
         {word.split(/([\p{Script=Han}々]+)/u).map((part, index) => containsKanji(part)
-          ? <span key={index} className={styles.kanji}>{part}</span>
+          ? <span key={index} className="c-japanese-reading__kanji">{part}</span>
           : part)}
       </button>
-      <span ref={tooltipRef} id={tooltipId} role="tooltip" lang="ja" className={styles.tooltip} hidden={!open}>
+      <span ref={tooltipRef} id={tooltipId} role="tooltip" lang="ja" className="c-japanese-reading__tooltip" hidden={!open}>
         {reading}
       </span>
     </span>
@@ -76,7 +75,7 @@ export default function JapaneseReadingText({ text, readings, showReadings = fal
     if (!part.reading) return part.text;
     if (showReadings) {
       return (
-        <ruby key={index} lang="ja" className={styles.reading}>
+        <ruby key={index} lang="ja" className="c-japanese-reading__ruby">
           {part.text}<rp>（</rp><rt>{part.reading}</rt><rp>）</rp>
         </ruby>
       );

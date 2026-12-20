@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 
 let server;
 let Checkbox, Toggle, RadioButton, RadioGroup;
+let SelectGrid, LanguagePicker;
 const noop = () => {};
 
 before(async () => {
@@ -14,6 +15,8 @@ before(async () => {
   ({ default: Toggle } = await server.ssrLoadModule('/src/components/ui/Toggle.jsx'));
   ({ default: RadioButton } = await server.ssrLoadModule('/src/components/ui/RadioButton.jsx'));
   ({ default: RadioGroup } = await server.ssrLoadModule('/src/components/ui/RadioGroup.jsx'));
+  ({ default: SelectGrid } = await server.ssrLoadModule('/src/components/ui/SelectGrid.jsx'));
+  ({ default: LanguagePicker } = await server.ssrLoadModule('/src/components/LanguagePicker.jsx'));
 });
 
 after(async () => { await server?.close(); });
@@ -126,4 +129,60 @@ test('unlabelled reusable controls fail clearly instead of rendering unnamed inp
     assert.throws(() => render(Component, { label: '' }), /visible label/);
   }
   assert.throws(() => render(RadioGroup, { legend: '', options: [] }), /visible legend/);
+});
+
+test('select grids retain native radio selection, required state and unavailable choices', () => {
+  const html = render(SelectGrid, {
+    id: 'levels', legend: 'Schwierigkeit auswählen', name: 'difficulty',
+    value: 'medium', onChange: noop, required: true,
+    options: [
+      { value: 'beginner', label: 'Beginner', description: 'Einfache Aufgaben' },
+      { value: 'medium', label: 'Medium' },
+      { value: 'hard', label: 'Hard', disabled: true },
+    ],
+  });
+  assert.match(html, /^<fieldset/);
+  assert.match(html, /<legend[^>]*>Schwierigkeit auswählen<\/legend>/);
+  const inputs = [...html.matchAll(/<input\b[^>]*>/g)].map(([input]) => input);
+  assert.equal(inputs.length, 3);
+  assert.ok(inputs.every((input) => input.includes('type="radio"') && input.includes('name="difficulty"') && input.includes('required=""')));
+  assert.ok(inputs[1].includes('value="medium"') && inputs[1].includes('checked=""'));
+  assert.ok(inputs[2].includes('disabled=""'));
+  assert.equal(inputs.filter((input) => input.includes('checked=""')).length, 1);
+  assert.equal((html.match(/<svg[^>]*class="[^"]*\blucide-check\b[^"]*"/g) ?? []).length, 1);
+  assert.doesNotMatch(html, />Auswählen<|>Ausgewählt</);
+  assert.match(html, /Nicht verfügbar/);
+  assert.match(html, /Einfache Aufgaben/);
+  assert.doesNotMatch(html, /<a\b|<button\b/);
+  const unselected = render(SelectGrid, {
+    legend: 'Schwierigkeit auswählen', value: null, onChange: noop,
+    options: [{ value: 'beginner', label: 'Beginner' }, { value: 'medium', label: 'Medium' }],
+  });
+  assert.doesNotMatch(unselected, /checked=""|lucide-check|>Auswählen<|>Ausgewählt</);
+  assert.match(unselected, /Beginner/);
+  assert.match(unselected, /Medium/);
+});
+
+test('language and other select grids keep independent groups and the language selection', () => {
+  const html = renderToStaticMarkup(createElement(Fragment, null,
+    createElement(LanguagePicker, { value: 'ja', onChange: noop }),
+    createElement(SelectGrid, { legend: 'Schwierigkeit auswählen', value: null, onChange: noop,
+      options: [{ value: 'beginner', label: 'Beginner' }, { value: 'medium', label: 'Medium' }] })));
+  const inputs = [...html.matchAll(/<input\b[^>]*>/g)].map(([input]) => input);
+  assert.equal(inputs.length, 5);
+  const names = inputs.map((input) => input.match(/name="([^"]+)"/)[1]);
+  assert.equal(new Set(names.slice(0, 3)).size, 1);
+  assert.equal(new Set(names.slice(3)).size, 1);
+  assert.notEqual(names[0], names[3]);
+  const selected = inputs.filter((input) => input.includes('checked=""'));
+  assert.equal(selected.length, 1);
+  assert.match(selected[0], /value="ja"/);
+  assert.match(html, /Lernsprache auswählen/);
+  assert.match(html, /Spanisch/);
+  assert.match(html, /Italienisch/);
+  assert.match(html, /Japanisch/);
+  const flags = [...html.matchAll(/<img\b[^>]*>/g)].map(([image]) => image);
+  assert.equal(flags.length, 3);
+  assert.ok(flags.every((image) => image.includes('alt=""') && image.includes('width="40"') && image.includes('height="40"')));
+  assert.doesNotMatch(html, /🇪🇸|🇮🇹|🇯🇵/);
 });

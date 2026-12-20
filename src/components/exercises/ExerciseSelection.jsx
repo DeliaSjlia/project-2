@@ -1,22 +1,35 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import Card from "../ui/Card.jsx";
 import Checkbox from "../ui/Checkbox";
 import RadioGroup from "../ui/RadioGroup";
+import SelectGrid from "../ui/SelectGrid";
 import { learningDifficulties } from "../../data/learningDifficulties";
 import { getAvailableGroups, getSelectedGroupItems } from "../../utils/learningGroups";
 import { getLanguage } from "../../data/languages";
 import { defaultHiraganaHelp, hasKanjiContent } from "../../utils/japaneseReading";
 import JapaneseReadingSettings from "./JapaneseReadingSettings";
 import { getExerciseHref, getExerciseSearch } from "../../utils/exerciseNavigation";
-import styles from "./ExerciseSelection.module.css";
+import snake from "../../assets/illustrations/snake.svg";
+import crocodile from "../../assets/illustrations/crocodile.svg";
+import dragon from "../../assets/illustrations/dragon.svg";
 
-export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, allowReadingSelection = true, difficultyDescriptions, children }) {
+const difficultyIllustrations = { beginner: snake, medium: crocodile, hard: dragon };
+
+export default function ExerciseSelection({ title, exerciseType, items, groups, targetLanguage = "es", allowDirectionSelection = false, difficultyDescriptions, children }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const pageId = useId();
+  const pageTitleId = `${pageId}-title`;
+  const topicsTitleId = `${pageId}-topics`;
+  const topicsDescriptionId = `${pageId}-topics-description`;
+  const settingsTitleId = `${pageId}-settings`;
+  const difficultyHintId = `${pageId}-difficulty-hint`;
+  const startHintId = `${pageId}-start-hint`;
+  const difficultyGroupName = `${pageId}-difficulty`;
   const headingRef = useRef(null);
+  const [pendingDifficulty, setPendingDifficulty] = useState(null);
   const requestedDifficulty = searchParams.get("difficulty");
   const difficulty = learningDifficulties.some((entry) => entry.id === requestedDifficulty)
     ? requestedDifficulty
@@ -27,6 +40,9 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
   const difficultyLabel = learningDifficulties.find((entry) => entry.id === difficulty)?.label;
   const selectedGroupIds = searchParams.getAll("group")
     .filter((id) => difficultyGroups.some((group) => group.id === id));
+  const hasSelectedGroups = selectedGroupIds.length > 0;
+  const allGroupsSelected = difficultyGroups.length > 0
+    && difficultyGroups.every((group) => selectedGroupIds.includes(group.id));
   const requestedShowHiragana = targetLanguage === "ja" && (
     searchParams.has("hiragana")
       ? searchParams.get("hiragana") === "1"
@@ -36,14 +52,14 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
     ? "reverse"
     : "forward";
   const selectedItems = getSelectedGroupItems(items, groups, difficulty, selectedGroupIds, targetLanguage);
-  const readingItems = selectedItems.length > 0
-    ? selectedItems
-    : getSelectedGroupItems(items, groups, difficulty, difficultyGroups.map((group) => group.id), targetLanguage);
-  const canShowHiragana = allowReadingSelection && targetLanguage === "ja" && readingItems.some(hasKanjiContent);
-  const showHiragana = allowReadingSelection && requestedShowHiragana;
+  const showReadingSettings = targetLanguage === "ja";
+  const hasSelectedKanji = selectedItems.some(hasKanjiContent);
+  const showHiragana = requestedShowHiragana;
   const selection = { exerciseType, targetLanguage, difficulty, groupIds: selectedGroupIds, showHiragana, direction };
-  const hasSettings = allowDirectionSelection || canShowHiragana;
+  const hasSettings = allowDirectionSelection || showReadingSettings;
   const isPractising = searchParams.get("practice") === "1" && selectedItems.length > 0;
+  const canContinue = learningDifficulties.some((entry) => entry.id === pendingDifficulty)
+    && availableGroups.some((group) => group.difficulty === pendingDifficulty);
 
   // Announce a new setup step without moving focus during topic/settings changes.
   useEffect(() => {
@@ -60,101 +76,106 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
       : [...selectedGroupIds, id] });
   }
 
+  function continueToTopics(event) {
+    event.preventDefault();
+    if (!canContinue) return;
+    setSearchParams(getExerciseSearch({ difficulty: pendingDifficulty }));
+  }
+
   if (isPractising) {
     return children(selectedItems, getExerciseHref(selection), { showHiragana, direction });
   }
 
   return (
-    <section className={styles.page} aria-labelledby={`${pageId}-title`}>
+    <section className="c-exercise-selection" aria-labelledby={pageTitleId}>
       <Button
-        className={styles.backLink}
+        className="c-exercise-selection__back-link"
         variant="text"
         icon={<ArrowLeft />}
         to={getExerciseHref({ exerciseType: difficulty === null ? undefined : exerciseType, targetLanguage })}
       >
         Zurück
       </Button>
-      <div className={styles.header}>
-        <h1 id={`${pageId}-title`} ref={headingRef} tabIndex={-1}>{title} · {language.label}</h1>
+      <div className="c-exercise-selection__header">
+        <h1 id={pageTitleId} ref={headingRef} tabIndex={-1}>{title} · {language.label}</h1>
         {difficulty === null ? (
           <p>Wähle eine Schwierigkeit und finde die passenden Themen für dich.</p>
         ) : (
-          <div className={styles.subtitle}>
-            <span className={styles.badge}>{difficultyLabel}</span>
-            <p>Wähle deine Themengruppen.</p>
+          <div className="c-exercise-selection__subtitle">
+            <span className="c-exercise-selection__difficulty">{difficultyLabel}</span>
           </div>
         )}
       </div>
       {difficulty === null ? (
-        <>
-          <div className={styles.difficultyGrid}>
-            {learningDifficulties.map((entry, index) => {
-              const count = availableGroups.filter((group) => group.difficulty === entry.id).length;
-              const cardId = `${pageId}-${entry.id}`;
-              return (
-                <Card key={entry.id} className={styles.difficultyCard} aria-labelledby={`${cardId}-title`}>
-                  <span className={styles.difficultyNumber} aria-hidden="true">{index + 1}</span>
-                  <h2 id={`${cardId}-title`}>{entry.label}</h2>
-                  <p id={`${cardId}-description`}>{difficultyDescriptions?.[entry.id] ?? entry.description}</p>
-                  <p id={`${cardId}-count`} className={styles.hint}>
-                    {count === 0 ? "Noch keine Themengruppen verfügbar" : `${count} ${count === 1 ? "Themengruppe" : "Themengruppen"}`}
-                  </p>
-                  <Button
-                    className={styles.difficultyAction}
-                    variant="ghost"
-                    icon={<ArrowRight />}
-                    iconPosition="end"
-                    disabled={count === 0}
-                    aria-describedby={`${cardId}-description ${cardId}-count`}
-                    to={getExerciseHref({ exerciseType, targetLanguage, difficulty: entry.id })}
-                  >
-                    {entry.label} wählen
-                  </Button>
-                </Card>
-              );
-            })}
-          </div>
+        <form className="c-exercise-selection__difficulty-form" onSubmit={continueToTopics}>
+          <SelectGrid
+            legend="Schwierigkeit auswählen"
+            name={difficultyGroupName}
+            value={canContinue ? pendingDifficulty : null}
+            onChange={(event) => setPendingDifficulty(event.target.value)}
+            required
+            options={learningDifficulties.map((entry) => ({
+              value: entry.id,
+              label: entry.label,
+              icon: <img src={difficultyIllustrations[entry.id]} alt="" width="40" height="40" />,
+              description: difficultyDescriptions?.[entry.id] ?? entry.description,
+              disabled: !availableGroups.some((group) => group.difficulty === entry.id),
+            }))}
+          />
           {availableGroups.length === 0 && <p>Es sind noch keine Lerngruppen mit Übungen vorhanden.</p>}
-        </>
+          <div className="c-exercise-selection__actions">
+            {!canContinue && (
+              <p id={difficultyHintId} className="u-visually-hidden">Wähle eine Schwierigkeit aus, um fortzufahren.</p>
+            )}
+            <Button
+              className="c-exercise-selection__start"
+              type="submit"
+              size="lg"
+              disabled={!canContinue}
+              aria-describedby={!canContinue ? difficultyHintId : undefined}
+            >
+              Weiter
+            </Button>
+          </div>
+        </form>
       ) : (
         <>
-          <div className={styles.setupGrid} data-has-settings={hasSettings}>
-            <Card as="section" className={styles.panel} aria-labelledby={`${pageId}-topics`}>
-              <div className={styles.panelHeader}>
-                <h2 id={`${pageId}-topics`}>Themengruppen</h2>
-                <p id={`${pageId}-topics-description`}>Du übst alle Inhalte der ausgewählten Gruppen.</p>
+          <div className="c-exercise-selection__grid" data-has-settings={hasSettings}>
+            <Card as="section" className="c-exercise-selection__panel" aria-labelledby={topicsTitleId}>
+              <div className="c-exercise-selection__panel-header">
+                <h2 id={topicsTitleId}>Themengruppen</h2>
+                <p id={topicsDescriptionId}>Du übst alle Inhalte der ausgewählten Gruppen.</p>
               </div>
-              <div className={styles.bulkActions}>
+              <div className="c-exercise-selection__bulk-actions">
                 <Button
                   variant="text"
-                  className={styles.touchTarget}
-                  disabled={difficultyGroups.length === 0}
+                  className="c-exercise-selection__bulk-action"
+                  disabled={difficultyGroups.length === 0 || allGroupsSelected}
                   onClick={() => updateSelection({ groupIds: difficultyGroups.map((group) => group.id) })}
                 >
                   Alle Gruppen auswählen
                 </Button>
                 <Button
                   variant="text"
-                  className={styles.touchTarget}
-                  disabled={difficultyGroups.length === 0}
+                  className="c-exercise-selection__bulk-action"
+                  disabled={!hasSelectedGroups}
                   onClick={() => updateSelection({ groupIds: [] })}
                 >
                   Auswahl aufheben
                 </Button>
               </div>
-              <fieldset className={styles.topics} aria-describedby={`${pageId}-topics-description`}>
-                <legend className={styles.srOnly}>Themengruppen</legend>
-                <div className={styles.topicList}>
+              <fieldset className="c-exercise-selection__topics" aria-describedby={topicsDescriptionId}>
+                <legend className="u-visually-hidden">Themengruppen</legend>
+                <div className="c-exercise-selection__topic-list">
                   {difficultyGroups.map((group) => (
                     <Checkbox
                       key={group.id}
-                      className={styles.topic}
                       name="topic"
                       value={group.id}
                       label={
-                        <span className={styles.topicText}>
-                          <span className={styles.topicTitle}>{group.title}</span>{" "}
-                          <span className={styles.topicCount}>{group.itemCount} {group.itemCount === 1 ? "Übung" : "Übungen"}</span>
+                        <span className="c-exercise-selection__topic-text">
+                          <span className="c-exercise-selection__topic-title">{group.title}</span>{" "}
+                          <span className="c-exercise-selection__topic-count">{group.itemCount} {group.itemCount === 1 ? "Übung" : "Übungen"}</span>
                         </span>
                       }
                       checked={selectedGroupIds.includes(group.id)}
@@ -166,8 +187,8 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
               </fieldset>
             </Card>
             {hasSettings && (
-              <Card as="section" className={`${styles.panel} ${styles.settings}`} aria-labelledby={`${pageId}-settings`}>
-                <h2 id={`${pageId}-settings`}>Einstellungen</h2>
+              <Card as="section" className="c-exercise-selection__panel c-exercise-selection__settings" aria-labelledby={settingsTitleId}>
+                <h2 id={settingsTitleId}>Einstellungen</h2>
                 {allowDirectionSelection && (
                   <RadioGroup
                     legend="Übersetzungsrichtung"
@@ -180,28 +201,30 @@ export default function ExerciseSelection({ title, exerciseType, items, groups, 
                     ]}
                   />
                 )}
-                {canShowHiragana && (
-                  <JapaneseReadingSettings checked={showHiragana} onChange={(value) => updateSelection({ showHiragana: value })} />
+                {showReadingSettings && (
+                  <JapaneseReadingSettings
+                    checked={showHiragana}
+                    disabled={!hasSelectedKanji}
+                    onChange={(value) => updateSelection({ showHiragana: value })}
+                  />
                 )}
               </Card>
             )}
           </div>
-          <div className={styles.startBar}>
-            <div className={styles.selectionSummary}>
-              <p role="status" aria-atomic="true" className={styles.selectionCount}>
+          <div className="c-exercise-selection__actions">
+            <div className="u-visually-hidden">
+              <p role="status" aria-atomic="true">
                 {selectedItems.length} {selectedItems.length === 1 ? "Übung ausgewählt" : "Übungen ausgewählt"}
               </p>
               {selectedItems.length === 0 && (
-                <p id={`${pageId}-start-hint`} className={styles.hint}>Wähle mindestens eine Themengruppe aus, um zu starten.</p>
+                <p id={startHintId} className="c-exercise-selection__hint">Wähle mindestens eine Themengruppe aus, um zu starten.</p>
               )}
             </div>
             <Button
-              className={styles.startAction}
+              className="c-exercise-selection__start"
               size="lg"
-              icon={<ArrowRight />}
-              iconPosition="end"
               disabled={selectedItems.length === 0}
-              aria-describedby={selectedItems.length === 0 ? `${pageId}-start-hint` : undefined}
+              aria-describedby={selectedItems.length === 0 ? startHintId : undefined}
               to={getExerciseHref({ ...selection, practice: true })}
             >
               Übung starten

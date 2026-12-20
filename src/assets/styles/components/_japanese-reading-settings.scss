@@ -1,0 +1,53 @@
+.c-japanese-reading-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-unit);
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.c-japanese-reading-settings__help {
+  position: relative;
+  display: inline-flex;
+}
+
+.c-japanese-reading-settings__help[data-open="true"] {
+  z-index: 10;
+}
+
+.c-japanese-reading-settings__info {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  color: var(--c-primary);
+}
+
+.c-japanese-reading-settings__tooltip {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  transform: translateX(var(--reading-help-shift, 0px));
+  inline-size: min(22rem, calc(100vw - 2rem));
+  padding: calc(var(--space-unit) * 4);
+  border: var(--border-width-thick) solid var(--c-primary);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  color: var(--c-heading);
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 15%);
+}
+
+.c-japanese-reading-settings__tooltip[data-placement="above"] {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+}
+
+@media (forced-colors: active) {
+  .c-japanese-reading-settings__tooltip {
+    border-color: CanvasText;
+  }
+}

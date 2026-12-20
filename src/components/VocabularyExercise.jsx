@@ -44,8 +44,8 @@ function VocabularyRound({ words, targetLanguage, direction, showHiragana, backT
 
   return (
     <ExerciseFrame title={`Vokabeln üben · ${directionLabel}`} round={round} backTo={backTo} vocabulary>
-      {targetLanguage === "ja" && round.currentItem && hasKanjiContent(round.currentItem) && (
-        <JapaneseReadingSettings checked={hiraganaVisible} onChange={setHiraganaVisible} />
+      {targetLanguage === "ja" && round.currentItem && (
+        <JapaneseReadingSettings checked={hiraganaVisible} disabled={!hasKanjiContent(round.currentItem)} onChange={setHiraganaVisible} />
       )}
       {round.currentItem && (
         <VocabularyCard

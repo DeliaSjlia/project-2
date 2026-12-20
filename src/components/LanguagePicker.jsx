@@ -1,34 +1,22 @@
-import { useId } from "react";
 import { languages } from "../data/languages";
-import styles from "./LanguagePicker.module.css";
+import SelectGrid from "./ui/SelectGrid";
+import spanishFlag from "../assets/illustrations/spanish-flag.svg";
+import italianFlag from "../assets/illustrations/italian-flag.svg";
+import japanFlag from "../assets/illustrations/japan-flag.svg";
+
+const languageFlags = { es: spanishFlag, it: italianFlag, ja: japanFlag };
 
 export default function LanguagePicker({ value, onChange }) {
-  const id = useId();
-
   return (
-    <fieldset className={styles.picker}>
-      <legend>Lernsprache auswählen</legend>
-      <div className={styles.grid}>
-        {languages.map((language) => (
-          <label key={language.code} className={styles.tile} data-selected={value === language.code}>
-            <input
-              className={styles.radio}
-              type="radio"
-              name={id}
-              value={language.code}
-              checked={value === language.code}
-              onChange={() => onChange(language.code)}
-            />
-            <span className={styles.content}>
-              <span className={styles.flag} aria-hidden="true">{language.flag}</span>
-              <span>{language.label}</span>
-            </span>
-            <span className={styles.status} aria-hidden="true">
-              {value === language.code ? "Ausgewählt" : "Auswählen"}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <SelectGrid
+      legend="Lernsprache auswählen"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      options={languages.map(({ code, label }) => ({
+        value: code,
+        label,
+        icon: <img src={languageFlags[code]} alt="" width="40" height="40" />,
+      }))}
+    />
   );
 }

@@ -86,8 +86,8 @@ export default function WrittenExercise({ exercises, title, exerciseType, target
     <ExerciseFrame title={title} round={round} backTo={backTo}>
       {round.currentItem && (
         <>
-          {targetLanguage === "ja" && hasKanjiContent(round.currentItem) && (
-            <JapaneseReadingSettings checked={hiraganaVisible} onChange={setHiraganaVisible} />
+          {targetLanguage === "ja" && (
+            <JapaneseReadingSettings checked={hiraganaVisible} disabled={!hasKanjiContent(round.currentItem)} onChange={setHiraganaVisible} />
           )}
           {targetLanguage !== "ja" && (
             <AnswerSettings

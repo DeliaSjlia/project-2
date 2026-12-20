@@ -9,7 +9,6 @@ import {
   loadSelectedLanguage,
   saveSelectedLanguage,
 } from "../utils/selectedLanguage.js";
-import styles from "./HomePage.module.css";
 
 export default function HomePage({ userId, authLoading }) {
   const [selectedLanguage, setSelectedLanguage] = useState(loadSelectedLanguage);
@@ -22,8 +21,8 @@ export default function HomePage({ userId, authLoading }) {
   return (
     <>
       <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
-      <div className={styles.content}>
-        <section className={styles.section}>
+      <div className="c-home">
+        <section className="c-home__section">
           <h1>Sprich wie ein Einheimischer.</h1>
           <p>
             Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen
@@ -31,13 +30,13 @@ export default function HomePage({ userId, authLoading }) {
           </p>
         </section>
 
-        <section className={styles.section}>
+        <section className="c-home__section">
           <h2>Welche Sprache wartet auf dich?</h2>
 
           <LanguagePicker value={selectedLanguage} onChange={selectLanguage} />
         </section>
 
-        <section className={styles.section}>
+        <section className="c-home__section">
           <h2>Was möchtest du heute üben?</h2>
 
           <div className="c-card-grid">

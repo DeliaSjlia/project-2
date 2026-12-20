@@ -1,4 +1,4 @@
-.form {
+.c-cloze__form {
   display: grid;
   justify-items: start;
   gap: 1rem;
@@ -6,13 +6,13 @@
   margin-block: 1.5rem;
 }
 
-.meta {
+.c-cloze__meta {
   margin-block-start: 0.5rem;
   color: var(--c-muted);
   font-size: 0.875rem;
 }
 
-.passage {
+.c-cloze__passage {
   inline-size: 100%;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--c-border);
@@ -23,12 +23,12 @@
   overflow-wrap: anywhere;
 }
 
-.gap {
+.c-cloze__gap {
   display: inline-block;
   max-inline-size: 100%;
 }
 
-.select {
+.c-cloze__select {
   max-inline-size: 100%;
   min-block-size: 2.75rem;
   margin-inline: 0.15em;
@@ -42,42 +42,34 @@
   cursor: pointer;
 }
 
-.select:focus-visible {
+.c-cloze__select:focus-visible {
   outline: 3px solid var(--c-focus);
   outline-offset: 3px;
 }
 
-.select:disabled {
+.c-cloze__select:disabled {
   opacity: 1;
   cursor: default;
 }
 
-.select[data-result="correct"] {
+.c-cloze__select[data-result="correct"] {
   border-style: double;
   border-width: 3px;
 }
 
-.select[data-result="incorrect"] {
+.c-cloze__select[data-result="incorrect"] {
   border-style: dashed;
 }
 
-.feedback {
+.c-cloze__feedback {
   margin-inline-end: 0.25em;
   font-weight: bold;
 }
 
-.result:not(:empty) {
+.c-cloze__result:not(:empty) {
   display: grid;
   gap: 0.75rem;
   max-inline-size: 75ch;
   margin-block: 1.5rem;
 }
 
-.srOnly {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}

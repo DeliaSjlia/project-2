@@ -88,7 +88,8 @@ test('back links navigate round to groups to difficulties to home for every exer
       assert.equal(groupsParams.get('hiragana'), '0');
 
       const groups = render(groupsHref);
-      assert.match(groups, /Wähle deine Themengruppen/);
+      assert.match(groups, />Themengruppen<\/h2>/);
+      assert.doesNotMatch(groups, /Wähle deine Themengruppen/);
       const selectedTopics = [...groups.matchAll(/<input\b[^>]*>/g)]
         .filter(([input]) => input.includes('name="topic"') && input.includes('checked=""'));
       assert.equal(selectedTopics.length, 2);
@@ -134,21 +135,85 @@ test('Japanese rounds offer a labelled reading switch when the current task has 
     assert.match(html, /role="switch"/);
     assert.match(html, /Lesung in Hiragana anzeigen/);
     assert.equal((html.match(/role="switch"/g) ?? []).length, 1);
+    const toggle = html.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
+    assert.doesNotMatch(toggle, /disabled=""/);
   }
 });
 
-test('kana-only beginner cloze tasks and non-Japanese rounds have no reading switch', () => {
-  const beginner = render(getExerciseHref({
-    exerciseType: 'missingWord', targetLanguage: 'ja', difficulty: 'beginner',
-    groupIds: ['ja-beginner-greetings'], practice: true,
-  }));
-  assert.doesNotMatch(beginner, /role="switch"/);
+test('Hiragana setup controls stay visible and enable only for selected Japanese exercises containing Kanji', () => {
+  for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
+    for (const { groupIds, expected } of [
+      { groupIds: [], expected: false },
+      { groupIds: ['ja-beginner-greetings'], expected: false },
+      { groupIds: ['ja-beginner-food'], expected: true },
+      { groupIds: ['ja-beginner-greetings', 'ja-beginner-food'], expected: true },
+      { groupIds: ['unknown', 'ja-medium-travel'], expected: false },
+    ]) {
+      const html = render(getExerciseHref({ exerciseType, targetLanguage: 'ja', difficulty: 'beginner', groupIds, showHiragana: true }));
+      const enabled = expected && exerciseType !== 'missingWord'; // Beginner cloze content is kana-only.
+      const toggle = html.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
+      assert.ok(toggle, `${exerciseType}: ${groupIds}`);
+      assert.equal(toggle.includes('disabled=""'), !enabled);
+      assert.equal(toggle.includes('checked=""'), enabled);
+      assert.match(html, /aria-label="Informationen zur Hiragana-Lesung"/);
+      assert.match(html, />Einstellungen<\/h2>/);
+    }
+    const kanji = render(getExerciseHref({
+      exerciseType, targetLanguage: 'ja', difficulty: 'medium', groupIds: ['ja-medium-travel'],
+    }));
+    const enabledToggle = kanji.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
+    assert.ok(enabledToggle);
+    assert.doesNotMatch(enabledToggle, /disabled=""/);
+  }
   for (const targetLanguage of ['es', 'it']) {
     const html = render(getExerciseHref({
-      exerciseType: 'translation', targetLanguage, difficulty: 'medium',
-      groupIds: [`${targetLanguage}-medium-travel`], practice: true,
+      exerciseType: 'vocabulary', targetLanguage, difficulty: 'beginner', groupIds: [`${targetLanguage}-beginner-food`],
     }));
-    assert.doesNotMatch(html, /role="switch"/);
+    assert.doesNotMatch(html, /Lesung in Hiragana anzeigen|Informationen zur Hiragana-Lesung/);
+  }
+});
+
+test('kana-only current tasks keep a disabled, off Hiragana switch and an enabled info button', () => {
+  for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
+    const html = render(getExerciseHref({
+      exerciseType, targetLanguage: 'ja', difficulty: 'beginner',
+      groupIds: ['ja-beginner-greetings'], showHiragana: true, practice: true,
+    }));
+    assert.match(html, /Aufgabe 1 von/);
+    const toggle = html.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
+    assert.ok(toggle);
+    assert.match(toggle, /disabled=""/);
+    assert.doesNotMatch(toggle, /checked=""/);
+    const infoButton = [...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)]
+      .map(([button]) => button).find((button) => button.includes('aria-label="Informationen zur Hiragana-Lesung"'));
+    assert.ok(infoButton);
+    assert.doesNotMatch(infoButton, /disabled=""/);
+  }
+});
+
+test('non-Japanese rounds have no Hiragana controls', () => {
+  for (const targetLanguage of ['es', 'it']) {
+    for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
+      const html = render(getExerciseHref({
+        exerciseType, targetLanguage, difficulty: 'medium',
+        groupIds: [`${targetLanguage}-medium-travel`], practice: true,
+      }));
+      assert.doesNotMatch(html, /role="switch"|Informationen zur Hiragana-Lesung/);
+    }
+  }
+});
+
+test('Japanese cloze rounds retain the reading preference chosen during setup', () => {
+  for (const showHiragana of [false, true]) {
+    const html = render(getExerciseHref({
+      exerciseType: 'missingWord', targetLanguage: 'ja', difficulty: 'medium',
+      groupIds: ['ja-medium-travel'], showHiragana, practice: true,
+    }));
+    const toggle = html.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
+    assert.ok(toggle);
+    assert.doesNotMatch(toggle, /disabled=""/);
+    assert.equal(toggle.includes('checked=""'), showHiragana);
+    assert.equal(html.includes('<ruby'), showHiragana);
   }
 });
 
@@ -213,16 +278,72 @@ test('the start action uses all selected topics and preserves settings', () => {
   assert.deepEqual(url.searchParams.getAll('group'), ['es-beginner-greetings', 'es-beginner-food']);
 });
 
-test('missing content has disabled difficulty actions and an explanatory topic empty state', () => {
+test('difficulty selection stays in a radio grid with a separate Weiter submit action', () => {
+  for (const targetLanguage of ['es', 'it', 'ja']) {
+    for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
+      const html = render(getExerciseHref({ targetLanguage, exerciseType }));
+      assert.match(html, /<form\b/);
+      assert.match(html, /<legend[^>]*>Schwierigkeit auswählen<\/legend>/);
+      const illustrations = [...html.matchAll(/<img\b[^>]*>/g)].map(([image]) => image);
+      assert.equal(illustrations.length, 3);
+      assert.ok(illustrations.every((image) => image.includes('alt=""') && image.includes('width="40"') && image.includes('height="40"')));
+      const inputs = [...html.matchAll(/<input\b[^>]*>/g)].map(([input]) => input);
+      assert.equal(inputs.length, 3);
+      assert.ok(inputs.every((input) => input.includes('type="radio"') && input.includes('required=""') && !input.includes('checked=""')));
+      assert.equal(new Set(inputs.map((input) => input.match(/name="([^"]+)"/)[1])).size, 1);
+      const nextButton = [...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)]
+        .find(([button]) => button.includes('>Weiter</span>'))?.[0];
+      assert.ok(nextButton);
+      assert.match(nextButton, /type="submit"/);
+      assert.match(nextButton, /disabled=""/);
+      assert.doesNotMatch(nextButton, /<svg\b/);
+      assert.ok(html.indexOf('</fieldset>') < html.indexOf(nextButton));
+      assert.doesNotMatch(html, /href="[^"]*difficulty=|Beginner wählen|Medium wählen|Hard wählen/);
+    }
+  }
+});
+
+test('missing content disables the difficulty grid and Weiter and explains the topic empty state', () => {
   function renderEmpty(initialEntries) {
     return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries },
       createElement(ExerciseSelection, { title: 'Übersetzung', exerciseType: 'translation', items: [], groups: [] })));
   }
   const difficulties = renderEmpty(['/es/translation']);
-  assert.equal((difficulties.match(/aria-disabled="true"/g) ?? []).length, 3);
+  const choices = [...difficulties.matchAll(/<input\b[^>]*>/g)];
+  assert.equal(choices.length, 3);
+  assert.ok(choices.every(([input]) => input.includes('disabled=""')));
+  assert.equal((difficulties.match(/<button\b[^>]*disabled=""/g) ?? []).length, 1);
   assert.match(difficulties, /Es sind noch keine Lerngruppen mit Übungen vorhanden/);
   const topics = renderEmpty(['/es/translation?difficulty=beginner']);
   assert.match(topics, /Für diese Schwierigkeit sind noch keine Themengruppen verfügbar/);
   assert.doesNotMatch(topics, />Einstellungen<\/h2>/);
   assert.equal((topics.match(/<button\b[^>]*disabled=""/g) ?? []).length, 2);
+});
+
+test('bulk actions reflect empty, partial and full topic selections across languages and exercise types', () => {
+  for (const targetLanguage of ['es', 'it', 'ja']) {
+    for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
+      const first = `${targetLanguage}-beginner-greetings`;
+      const second = `${targetLanguage}-beginner-food`;
+      for (const { groupIds, selectDisabled, clearDisabled } of [
+        { groupIds: [], selectDisabled: false, clearDisabled: true },
+        { groupIds: [first], selectDisabled: false, clearDisabled: false },
+        { groupIds: [first, first], selectDisabled: false, clearDisabled: false },
+        { groupIds: [first, second], selectDisabled: true, clearDisabled: false },
+        { groupIds: [first, second, first], selectDisabled: true, clearDisabled: false },
+        { groupIds: ['unknown', `${targetLanguage}-hard-opinions`], selectDisabled: false, clearDisabled: true },
+      ]) {
+        const html = render(getExerciseHref({ targetLanguage, exerciseType, difficulty: 'beginner', groupIds }));
+        const buttons = [...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)].map(([button]) => button);
+        const select = buttons.find((button) => button.includes('>Alle Gruppen auswählen</span>'));
+        const clear = buttons.find((button) => button.includes('>Auswahl aufheben</span>'));
+        assert.ok(select);
+        assert.ok(clear);
+        assert.equal(select.includes('disabled=""'), selectDisabled, `${targetLanguage}/${exerciseType}: select ${groupIds}`);
+        assert.equal(clear.includes('disabled=""'), clearDisabled, `${targetLanguage}/${exerciseType}: clear ${groupIds}`);
+        assert.match(select, /type="button"/);
+        assert.match(clear, /type="button"/);
+      }
+    }
+  }
 });
