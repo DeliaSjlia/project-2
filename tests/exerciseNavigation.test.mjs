@@ -284,7 +284,9 @@ test('difficulty selection stays in a radio grid with a separate Weiter submit a
       const html = render(getExerciseHref({ targetLanguage, exerciseType }));
       assert.match(html, /<form\b/);
       assert.match(html, /<legend[^>]*>Schwierigkeit auswählen<\/legend>/);
-      const illustrations = [...html.matchAll(/<img\b[^>]*>/g)].map(([image]) => image);
+      const difficultyGrid = html.match(/<fieldset\b[\s\S]*?<\/fieldset>/)?.[0];
+      assert.ok(difficultyGrid);
+      const illustrations = [...difficultyGrid.matchAll(/<img\b[^>]*>/g)].map(([image]) => image);
       assert.equal(illustrations.length, 3);
       assert.ok(illustrations.every((image) => image.includes('alt=""') && image.includes('width="40"') && image.includes('height="40"')));
       const inputs = [...html.matchAll(/<input\b[^>]*>/g)].map(([input]) => input);

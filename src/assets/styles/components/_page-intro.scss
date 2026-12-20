@@ -1,0 +1,76 @@
+.c-page-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--space-unit) * 6);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: var(--radius-panel);
+  background: var(--gradient-gold);
+}
+
+.c-page-intro__content {
+  display: grid;
+  gap: calc(var(--space-unit) * 4);
+  min-inline-size: 0;
+}
+
+.c-page-intro h1 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.c-page-intro h1:focus-visible {
+  outline: var(--border-width-thick) solid var(--c-focus);
+  outline-offset: calc(var(--space-unit) * 2);
+}
+
+.c-page-intro p {
+  max-inline-size: 60ch;
+}
+
+.c-page-intro__accent {
+  color: var(--c-primary);
+}
+
+.c-page-intro__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
+}
+
+.c-page-intro__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+  color: var(--c-primary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.c-page-intro__eyebrow::before {
+  content: "";
+  inline-size: 1.5rem;
+  block-size: 1px;
+  background: currentColor;
+}
+
+.c-page-intro__art {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+}
+
+@media (max-width: 30rem) {
+  .c-page-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c-page-intro__art {
+    display: none;
+  }
+}

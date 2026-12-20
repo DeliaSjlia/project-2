@@ -1,0 +1,64 @@
+.c-radio-group--segmented .c-radio-group__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-unit);
+  padding: var(--space-unit);
+  border: var(--border-width-thin) solid var(--c-border);
+  border-radius: calc(var(--radius) + var(--space-unit));
+  background: var(--c-bg);
+}
+
+.c-radio-group--segmented .c-choice__label {
+  position: relative;
+  justify-content: center;
+  min-block-size: 3rem;
+  block-size: 100%;
+  padding: calc(var(--space-unit) * 3);
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.c-radio-group--segmented .c-choice__control {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.c-radio-group--segmented .c-choice__label:has(input:checked) {
+  border-color: var(--c-primary);
+  background: var(--gradient-gold);
+  color: var(--c-primary);
+}
+
+.c-radio-group--segmented .c-choice__label:has(input:enabled:not(:checked)):hover {
+  background: var(--c-surface-alt);
+}
+
+.c-radio-group--segmented .c-choice__label:has(input:focus-visible) {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+  z-index: 1;
+}
+
+@media (max-width: 30rem) {
+  .c-radio-group--segmented .c-radio-group__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .c-radio-group--segmented .c-choice__label:has(input:checked) {
+    border-color: Highlight;
+    border-style: double;
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

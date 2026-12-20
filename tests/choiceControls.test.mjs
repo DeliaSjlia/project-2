@@ -79,25 +79,29 @@ test('multiple controls get unique generated IDs and retain their matching label
 });
 
 test('radio groups have a native fieldset and legend with named mutually exclusive native radios', () => {
-  const html = render(RadioGroup, {
-    id: 'direction', name: 'translation-direction', legend: 'Direction', description: 'Choose one',
-    value: 'reverse', onChange: noop, required: true,
-    options: [{ value: 'forward', label: 'German to Japanese' }, { value: 'reverse', label: 'Japanese to German' }],
-  });
-  assert.match(html, /^<fieldset/);
-  assert.match(html, /<legend[^>]*>Direction<\/legend>/);
-  assert.match(html, /aria-describedby="direction-description"/);
-  assert.match(html, /id="direction-description"/);
-  const radios = [...html.matchAll(/<input\b[^>]*>/g)].map(([input]) => input);
-  assert.equal(radios.length, 2);
-  for (const radio of radios) {
-    assert.ok(radio.includes('type="radio"'));
-    assert.ok(radio.includes('name="translation-direction"'));
-    assert.ok(radio.includes('required=""'));
+  for (const variant of ['default', 'segmented']) {
+    const html = render(RadioGroup, {
+      variant,
+      id: 'direction', name: 'translation-direction', legend: 'Direction', description: 'Choose one',
+      value: 'reverse', onChange: noop, required: true,
+      options: [{ value: 'forward', label: 'German to Japanese' }, { value: 'reverse', label: 'Japanese to German' }],
+    });
+    assert.match(html, /^<fieldset/);
+    assert.match(html, /<legend[^>]*>Direction<\/legend>/);
+    assert.match(html, /aria-describedby="direction-description"/);
+    assert.match(html, /id="direction-description"/);
+    const radios = [...html.matchAll(/<input\b[^>]*>/g)].map(([input]) => input);
+    assert.equal(radios.length, 2);
+    for (const radio of radios) {
+      assert.ok(radio.includes('type="radio"'));
+      assert.ok(radio.includes('name="translation-direction"'));
+      assert.ok(radio.includes('required=""'));
+    }
+    const checked = radios.filter(radio => radio.includes('checked=""'));
+    assert.equal(checked.length, 1);
+    assert.ok(checked[0].includes('value="reverse"'));
+    assert.doesNotMatch(html, /variant=|role="button"|role="tab"/);
   }
-  const checked = radios.filter(radio => radio.includes('checked=""'));
-  assert.equal(checked.length, 1);
-  assert.ok(checked[0].includes('value="reverse"'));
 });
 
 test('uncontrolled radio defaults, disabled groups, and disabled options retain native semantics', () => {

@@ -45,7 +45,7 @@
 }
 
 .c-select-grid .c-choice__label:has(input:checked) {
-  background: var(--c-secondary);
+  background: var(--gradient-gold);
 }
 
 .c-select-grid .c-choice__label:has(input:focus-visible) {
@@ -83,29 +83,12 @@
   color: var(--c-primary);
 }
 
-.c-select-grid__illustration {
-  display: grid;
-  place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.c-select-grid__illustration img,
-.c-select-grid__illustration svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
-}
-
 .c-select-grid__description {
   font-size: 0.875rem;
   color: var(--c-muted);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 52rem) {
   .c-select-grid .c-radio-group__options {
     grid-template-columns: minmax(0, 1fr);
   }

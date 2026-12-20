@@ -1,0 +1,182 @@
+.c-learning-statistics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: calc(var(--space-unit) * 6);
+  border-radius: var(--radius-panel);
+  background: var(--c-surface);
+}
+
+.c-learning-statistics__intro {
+  display: grid;
+  gap: calc(var(--space-unit) * 2);
+  max-inline-size: 48ch;
+}
+
+.c-learning-statistics__intro h2 {
+  font-size: clamp(1.5rem, 2.6vw, 1.75rem);
+  line-height: 1.3;
+}
+
+.c-learning-statistics__illustration {
+  display: block;
+  inline-size: clamp(7rem, 14vw, 10rem);
+  block-size: auto;
+}
+
+.c-learning-statistics__content {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: calc(var(--space-unit) * 4);
+  min-inline-size: 0;
+}
+
+.c-learning-statistics__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--space-unit) * 4);
+}
+
+.c-learning-statistics__metric {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 4);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--c-bg);
+}
+
+.c-learning-statistics__metric dt {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 3);
+  color: var(--c-heading);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+.c-learning-statistics__metric dt > .illustration {
+  flex-shrink: 0;
+  color: var(--c-primary);
+}
+
+.c-learning-statistics__metric dd {
+  margin-block-start: auto;
+  color: var(--c-heading);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.c-learning-statistics__metric dd span {
+  color: var(--c-text);
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.c-learning-statistics__message {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--space-unit) * 4);
+}
+
+.c-learning-statistics__details-header {
+  display: grid;
+  justify-items: start;
+  margin-block-start: calc(var(--space-unit) * 4);
+  padding-block-start: calc(var(--space-unit) * 6);
+  border-block-start: var(--border-width-thin) solid var(--c-border-strong);
+}
+
+.c-learning-statistics__details-button {
+  min-block-size: 2.75rem;
+}
+
+.c-learning-statistics__details {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.c-learning-statistics__details[hidden] {
+  display: none;
+}
+
+.c-learning-statistics__table-scroll {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: var(--border-width-thin) solid var(--c-border);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--c-bg);
+}
+
+.c-learning-statistics__table-scroll:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.c-learning-statistics__table {
+  inline-size: 100%;
+  min-inline-size: 36rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-learning-statistics__table th,
+.c-learning-statistics__table td {
+  padding: calc(var(--space-unit) * 3) calc(var(--space-unit) * 5);
+  border-block-end: var(--border-width-thin) solid var(--c-border);
+  text-align: end;
+}
+
+.c-learning-statistics__table thead {
+  background: var(--c-surface-alt);
+}
+
+.c-learning-statistics__table thead th {
+  padding-block: calc(var(--space-unit) * 4);
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-learning-statistics__table th:first-child {
+  text-align: start;
+}
+
+.c-learning-statistics__table tbody th {
+  color: var(--c-heading);
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-learning-statistics__table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.c-learning-statistics__table tfoot > tr > * {
+  border-block-start: var(--border-width-thin) solid var(--c-border-strong);
+  border-block-end: 0;
+}
+
+.c-learning-statistics__table tfoot th {
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-learning-statistics__language {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 3);
+}
+
+@media (max-width: 40rem) {
+  .c-learning-statistics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c-learning-statistics__illustration {
+    inline-size: 8rem;
+  }
+
+  .c-learning-statistics__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

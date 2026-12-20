@@ -1,0 +1,28 @@
+.c-icon-background {
+  --icon-background-size: 3rem;
+  --icon-size: 1.5rem;
+
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--icon-background-size);
+  block-size: var(--icon-background-size);
+  border-radius: calc(var(--radius) + var(--space-unit));
+  background: var(--c-surface-alt);
+  color: var(--c-primary);
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+.c-icon-background--large {
+  --icon-background-size: 3.5rem;
+  --icon-size: 2.5rem;
+}
+
+.c-icon-background > img,
+.c-icon-background > svg {
+  display: block;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  object-fit: contain;
+}

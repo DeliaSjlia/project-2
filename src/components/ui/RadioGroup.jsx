@@ -1,7 +1,7 @@
 import { useId } from "react";
 import RadioButton from "./RadioButton";
 
-export default function RadioGroup({ legend, description, name, id, options, value, defaultValue, onChange, disabled = false, required = false, className = "", "aria-describedby": describedBy, ...props }) {
+export default function RadioGroup({ legend, description, name, id, options, value, defaultValue, onChange, disabled = false, required = false, variant = "default", className = "", "aria-describedby": describedBy, ...props }) {
   const generatedId = useId();
   const groupId = id ?? generatedId;
   const descriptionId = description ? `${groupId}-description` : undefined;
@@ -14,7 +14,7 @@ export default function RadioGroup({ legend, description, name, id, options, val
     <fieldset
       {...props}
       id={groupId}
-      className={["c-radio-group", className].filter(Boolean).join(" ")}
+      className={["c-radio-group", variant === "segmented" && "c-radio-group--segmented", className].filter(Boolean).join(" ")}
       disabled={disabled}
       aria-describedby={[describedBy, descriptionId].filter(Boolean).join(" ") || undefined}
     >

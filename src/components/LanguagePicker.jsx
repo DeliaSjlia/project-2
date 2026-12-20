@@ -1,10 +1,6 @@
 import { languages } from "../data/languages";
+import { languageFlags } from "../data/languageFlags";
 import SelectGrid from "./ui/SelectGrid";
-import spanishFlag from "../assets/illustrations/spanish-flag.svg";
-import italianFlag from "../assets/illustrations/italian-flag.svg";
-import japanFlag from "../assets/illustrations/japan-flag.svg";
-
-const languageFlags = { es: spanishFlag, it: italianFlag, ja: japanFlag };
 
 export default function LanguagePicker({ value, onChange }) {
   return (
@@ -12,10 +8,11 @@ export default function LanguagePicker({ value, onChange }) {
       legend="Lernsprache auswählen"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      options={languages.map(({ code, label }) => ({
+      options={languages.map(({ code, label, nativeName }) => ({
         value: code,
         label,
         icon: <img src={languageFlags[code]} alt="" width="40" height="40" />,
+        description: <span lang={code}>{nativeName}</span>,
       }))}
     />
   );

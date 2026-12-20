@@ -8,6 +8,32 @@
   max-inline-size: 100%;
 }
 
+.c-japanese-reading-settings--row {
+  inline-size: 100%;
+}
+
+.c-japanese-reading-settings--row .c-choice__label {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 4);
+}
+
+.c-japanese-reading-settings--row .c-choice__text {
+  flex: 1;
+}
+
+.c-japanese-reading-settings__label {
+  display: grid;
+  gap: var(--space-unit);
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-japanese-reading-settings__description {
+  color: var(--c-muted);
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
 .c-japanese-reading-settings__help {
   position: relative;
   display: inline-flex;

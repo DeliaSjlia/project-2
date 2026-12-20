@@ -23,10 +23,6 @@
   gap: calc(var(--space-unit) * 3);
 }
 
-.c-card__illustration {
-  flex-shrink: 0;
-}
-
 .c-card__description {
   max-inline-size: 65ch;
 }
@@ -35,8 +31,4 @@
   align-self: flex-start;
   max-inline-size: 100%;
   margin-block-start: auto;
-}
-
-.c-card--teaser {
-  background: var(--c-secondary);
 }

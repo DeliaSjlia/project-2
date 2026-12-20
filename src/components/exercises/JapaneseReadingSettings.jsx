@@ -4,7 +4,7 @@ import Button from "../ui/Button";
 import Toggle from "../ui/Toggle";
 import { initialReadingTooltip, isReadingTooltipOpen, readingTooltipReducer } from "../../utils/readingTooltip";
 
-export default function JapaneseReadingSettings({ checked, onChange, disabled = false }) {
+export default function JapaneseReadingSettings({ checked, onChange, disabled = false, variant = "compact" }) {
   const [helpState, dispatchHelp] = useReducer(readingTooltipReducer, initialReadingTooltip);
   const helpRef = useRef(null);
   const tooltipRef = useRef(null);
@@ -47,9 +47,14 @@ export default function JapaneseReadingSettings({ checked, onChange, disabled = 
   }, [helpOpen]);
 
   return (
-    <div className="c-japanese-reading-settings">
+    <div className={["c-japanese-reading-settings", variant === "row" && "c-japanese-reading-settings--row"].filter(Boolean).join(" ")}>
       <Toggle
-        label="Lesung in Hiragana anzeigen"
+        label={variant === "row" ? (
+          <span className="c-japanese-reading-settings__label">
+            <span>Lesung in Hiragana anzeigen</span>
+            <span className="c-japanese-reading-settings__description">Lesehilfe für japanische Wörter</span>
+          </span>
+        ) : "Lesung in Hiragana anzeigen"}
         checked={checked && !disabled}
         disabled={disabled}
         aria-describedby={disabled ? disabledHintId : undefined}
