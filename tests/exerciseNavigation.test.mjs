@@ -10,6 +10,7 @@ import { getExerciseHref } from '../src/utils/exerciseNavigation.js';
 let server;
 let HomePage;
 let ExercisePage;
+let ExerciseSelection;
 
 before(async () => {
   const mockContentHook = fileURLToPath(new URL('./mocks/useExerciseContent.mock.js', import.meta.url));
@@ -25,6 +26,7 @@ before(async () => {
   });
   ({ default: HomePage } = await server.ssrLoadModule('/src/pages/HomePage.jsx'));
   ({ default: ExercisePage } = await server.ssrLoadModule('/src/pages/ExercisePage.jsx'));
+  ({ default: ExerciseSelection } = await server.ssrLoadModule('/src/components/exercises/ExerciseSelection.jsx'));
 });
 
 after(async () => {
@@ -164,4 +166,63 @@ test('direction choices follow the topics and always include one selected native
     assert.equal(selected.length, 1);
     assert.ok(selected[0].includes(`value="${direction}"`));
   }
+});
+
+test('each exercise setup has one main heading that names its page region', () => {
+  for (const targetLanguage of ['es', 'it', 'ja']) {
+    for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
+      for (const difficulty of [undefined, 'beginner']) {
+        const html = render(getExerciseHref({ exerciseType, targetLanguage, difficulty }));
+        assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+        const titleId = html.match(/<h1 id="([^"]+)"[^>]*tabindex="-1"/)?.[1];
+        assert.ok(titleId);
+        assert.ok(html.includes(`aria-labelledby="${titleId}"`));
+      }
+    }
+  }
+});
+
+test('an empty selection explains the disabled start action and announces the count', () => {
+  const html = render('/ja/vocabulary?difficulty=beginner');
+  assert.match(html, /role="status" aria-atomic="true"[^>]*>0 Übungen ausgewählt/);
+  const startLink = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)]
+    .find(([link]) => link.includes('>Übung starten</span>'))?.[0];
+  assert.ok(startLink);
+  assert.match(startLink, /aria-disabled="true"/);
+  assert.match(startLink, /tabindex="-1"/);
+  assert.doesNotMatch(startLink, /href=/);
+  const hintId = startLink.match(/aria-describedby="([^"]+)"/)?.[1];
+  assert.ok(hintId);
+  assert.ok(html.includes(`id="${hintId}"`));
+  assert.match(html, /Wähle mindestens eine Themengruppe aus, um zu starten/);
+});
+
+test('the start action uses all selected topics and preserves settings', () => {
+  const html = render(getExerciseHref({
+    exerciseType: 'vocabulary', targetLanguage: 'es', difficulty: 'beginner',
+    groupIds: ['es-beginner-greetings', 'es-beginner-food'], direction: 'reverse', showHiragana: false,
+  }));
+  assert.match(html, /role="status" aria-atomic="true"[^>]*>7 Übungen ausgewählt/);
+  const startLink = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)]
+    .find(([link]) => link.includes('>Übung starten</span>'))?.[0];
+  assert.ok(startLink);
+  assert.doesNotMatch(startLink, /aria-disabled="true"/);
+  const url = new URL(startLink.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&'), 'https://example.test');
+  assert.equal(url.searchParams.get('practice'), '1');
+  assert.equal(url.searchParams.get('direction'), 'reverse');
+  assert.deepEqual(url.searchParams.getAll('group'), ['es-beginner-greetings', 'es-beginner-food']);
+});
+
+test('missing content has disabled difficulty actions and an explanatory topic empty state', () => {
+  function renderEmpty(initialEntries) {
+    return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries },
+      createElement(ExerciseSelection, { title: 'Übersetzung', exerciseType: 'translation', items: [], groups: [] })));
+  }
+  const difficulties = renderEmpty(['/es/translation']);
+  assert.equal((difficulties.match(/aria-disabled="true"/g) ?? []).length, 3);
+  assert.match(difficulties, /Es sind noch keine Lerngruppen mit Übungen vorhanden/);
+  const topics = renderEmpty(['/es/translation?difficulty=beginner']);
+  assert.match(topics, /Für diese Schwierigkeit sind noch keine Themengruppen verfügbar/);
+  assert.doesNotMatch(topics, />Einstellungen<\/h2>/);
+  assert.equal((topics.match(/<button\b[^>]*disabled=""/g) ?? []).length, 2);
 });
