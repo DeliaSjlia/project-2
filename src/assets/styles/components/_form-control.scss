@@ -1,0 +1,261 @@
+.c-form-control {
+  --control-width: 1.25rem;
+  --control-height: 1.25rem;
+  --control-gap: calc(var(--space-unit) * 3);
+
+  min-inline-size: 0;
+}
+
+.c-form-control__label {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap);
+  min-block-size: 2.75rem;
+  padding-block: calc(var(--space-unit) * 2);
+  color: var(--c-heading);
+  cursor: pointer;
+}
+
+.c-form-control__control {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  inline-size: var(--control-width);
+  block-size: var(--control-height);
+}
+
+.c-form-control__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.c-form-control__indicator {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 2px solid var(--c-primary);
+  border-radius: 4px;
+  background: var(--c-bg);
+  pointer-events: none;
+}
+
+.c-form-control__indicator::after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+}
+
+.c-form-control--checkbox:not(.c-form-control--switch) .c-form-control__indicator::after {
+  inset: 0;
+  background: var(--c-bg);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l4 4 8-8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.c-form-control--checkbox:not(.c-form-control--switch) .c-form-control__input:checked + .c-form-control__indicator {
+  background: var(--c-primary);
+}
+
+.c-form-control__input:checked + .c-form-control__indicator::after {
+  opacity: 1;
+}
+
+// "Some selected", e.g. a select-all box: a dash instead of the tick.
+.c-form-control--checkbox:not(.c-form-control--switch) .c-form-control__input:indeterminate + .c-form-control__indicator {
+  background: var(--c-primary);
+}
+
+.c-form-control--checkbox:not(.c-form-control--switch) .c-form-control__input:indeterminate + .c-form-control__indicator::after {
+  opacity: 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10h10' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.c-form-control--radio .c-form-control__indicator {
+  border-radius: 50%;
+}
+
+.c-form-control--radio .c-form-control__indicator::after {
+  display: none;
+}
+
+.c-form-control--radio .c-form-control__input:checked + .c-form-control__indicator {
+  // Draw the dot in the same box as the ring so both share one centre.
+  background-image: radial-gradient(circle at center, var(--c-primary) 0 0.25rem, transparent calc(0.25rem + 0.5px));
+  background-origin: border-box;
+}
+
+.c-form-control--switch {
+  --control-width: 2.75rem;
+  --control-height: 1.5rem;
+}
+
+.c-form-control--switch .c-form-control__indicator {
+  border-radius: 999px;
+  background: var(--c-secondary);
+}
+
+.c-form-control--switch .c-form-control__indicator::after {
+  inset-block-start: 50%;
+  inset-inline-start: 2px;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--c-primary);
+  opacity: 1;
+  transform: translateY(-50%);
+  transition: inset-inline-start 120ms ease;
+}
+
+.c-form-control--switch .c-form-control__input:checked + .c-form-control__indicator {
+  background: var(--c-primary);
+}
+
+.c-form-control--switch .c-form-control__input:checked + .c-form-control__indicator::after {
+  inset-inline-start: calc(100% - 1rem - 2px);
+  background: var(--c-bg);
+}
+
+.c-form-control__input:focus-visible + .c-form-control__indicator {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.c-form-control__label:has(.c-form-control__input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.c-form-control__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.c-form-control__description {
+  margin-inline-start: calc(var(--control-width) + var(--control-gap));
+  color: var(--c-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.c-form-control--select-grid {
+  position: relative;
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+
+  &:has(.c-form-control__input:checked) {
+    border-color: var(--c-primary);
+    background: var(--c-secondary);
+  }
+
+  &:has(.c-form-control__input:focus-visible) {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 3px;
+  }
+
+  .c-form-control__label {
+    block-size: 100%;
+    padding: 1rem;
+    padding-inline-end: 3.5rem;
+  }
+
+  .c-form-control__control {
+    position: absolute;
+    inset-inline-end: 1rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+  }
+
+  .c-form-control__check {
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--c-primary);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .c-form-control__input:checked + .c-form-control__check {
+    visibility: visible;
+  }
+
+  &:has(.c-form-control__description) .c-form-control__label {
+    block-size: auto;
+  }
+
+  .c-form-control__description {
+    margin-inline-end: 3.5rem;
+    margin-inline-start: 1rem;
+    margin-block-end: 1rem;
+  }
+}
+
+.c-control-group {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.c-control-group__legend {
+  margin-block-end: calc(var(--space-unit) * 2);
+  color: var(--c-heading);
+  font-weight: var(--font-weight-semibold);
+}
+
+.c-control-group__description {
+  margin-block-end: calc(var(--space-unit) * 2);
+  color: var(--c-muted);
+}
+
+.c-control-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space-unit) * 2) calc(var(--space-unit) * 6);
+}
+
+.c-control-group--stack .c-control-group__options {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.c-control-group--grid .c-control-group__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-form-control__indicator::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .c-form-control__input {
+    position: static;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    opacity: 1;
+    appearance: auto;
+  }
+
+  .c-form-control__indicator,
+  .c-form-control--select-grid .c-form-control__check {
+    display: none;
+  }
+
+  .c-form-control__input:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .c-form-control__label:has(.c-form-control__input:disabled) {
+    color: GrayText;
+    opacity: 1;
+  }
+}

@@ -16,10 +16,10 @@ function SelectBox({ label, indeterminate = false, ...inputProps }) {
   }, [indeterminate]);
 
   return (
-    <label className={`c-choice c-choice--checkbox ${styles.selectBox}`}>
-      <span className="c-choice__control">
-        <input ref={input} type="checkbox" className="c-choice__input" aria-label={label} {...inputProps} />
-        <span className="c-choice__indicator" aria-hidden="true" />
+    <label className={`c-form-control c-form-control--checkbox ${styles.selectBox}`}>
+      <span className="c-form-control__control">
+        <input ref={input} type="checkbox" className="c-form-control__input" aria-label={label} {...inputProps} />
+        <span className="c-form-control__indicator" aria-hidden="true" />
       </span>
     </label>
   );

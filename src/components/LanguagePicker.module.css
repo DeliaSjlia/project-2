@@ -5,43 +5,11 @@
   border: 0;
 }
 
-.grid {
+.picker:global(.c-control-group--grid) > div {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin-block-start: 0.75rem;
-}
-
-.tile {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 2px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-bg);
-  color: var(--c-heading);
-  cursor: pointer;
-}
-
-.tile:hover,
-.tile[data-selected="true"] {
-  border-color: var(--c-primary);
-}
-
-.tile[data-selected="true"] {
-  background: var(--c-secondary);
-}
-
-.tile:focus-within {
-  outline: 3px solid var(--c-focus);
-  outline-offset: 3px;
-}
-
-.radio {
-  margin: 0;
-  accent-color: var(--c-primary);
 }
 
 .content {
@@ -55,26 +23,16 @@
   font-size: 2rem;
 }
 
-.status {
-  grid-column: 2;
-  font-size: 0.875rem;
-  color: var(--c-muted);
-}
-
-.picker[data-compact] .tile {
-  padding: 0.5rem 0.75rem;
+.picker[data-compact] :global(.c-form-control__label) {
+  padding-block: 0.5rem;
 }
 
 .picker[data-compact] .flag {
   font-size: 1.5rem;
 }
 
-.picker[data-compact] .status {
-  display: none;
-}
-
 @media (max-width: 600px) {
-  .grid {
+  .picker:global(.c-control-group--grid) > div {
     grid-template-columns: 1fr;
   }
 }

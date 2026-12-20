@@ -37,7 +37,8 @@ export default function ThemeToggle({ className = "" }) {
       icon={<img src={theme === "light" ? moon : sun} alt="" />}
       onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}
       aria-label="Dunkler Modus"
-      aria-pressed={theme === "dark"}
+      role="switch"
+      aria-checked={theme === "dark"}
     />
   );
 }

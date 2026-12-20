@@ -4,6 +4,10 @@ These local SVGs replace the platform-dependent emoji used in the exercise
 headings, the own vocabulary card and the theme toggle. Exercise images are decorative; their headings provide
 the labels. The theme button provides its own accessible label.
 
+`statistics.svg` is original project artwork: a bee above growing chart bars,
+using the app's honey colours and flat SVG style. It is decorative; actual
+learning statistics appear as text alongside it.
+
 Intended set: Microsoft Fluent Emoji, Flat style.
 
 | Local file | Upstream artwork |

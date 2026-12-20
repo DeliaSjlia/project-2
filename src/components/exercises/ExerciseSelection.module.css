@@ -1,0 +1,8 @@
+.difficultySelection {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.difficultySelection > button {
+  justify-self: start;
+}

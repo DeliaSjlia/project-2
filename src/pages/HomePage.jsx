@@ -2,7 +2,7 @@ import { useState } from "react";
 import ExerciseCard from "../components/ExerciseCard";
 import Teaser from "../components/Teaser";
 import LanguagePicker from "../components/LanguagePicker";
-import LearningDashboard from "../components/LearningDashboard";
+import LearningStatistics from "../components/LearningStatistics";
 import { exerciseCards, ownVocabularyCard } from "../data/exerciseCards";
 import { getExerciseHref, getOwnVocabularyHref } from "../utils/exerciseNavigation";
 import {
@@ -12,7 +12,8 @@ import {
 import styles from "./HomePage.module.css";
 
 export default function HomePage({ userId, authLoading }) {
-  const [selectedLanguage, setSelectedLanguage] = useState(loadSelectedLanguage);
+  const [selectedLanguage, setSelectedLanguage] =
+    useState(loadSelectedLanguage);
 
   function selectLanguage(language) {
     setSelectedLanguage(language);
@@ -21,15 +22,20 @@ export default function HomePage({ userId, authLoading }) {
 
   return (
     <>
-      <LearningDashboard key={userId ?? "guest"} userId={userId} authLoading={authLoading} />
       <div className={styles.content}>
         <section className={styles.section}>
           <h1>Sprich wie ein Einheimischer.</h1>
           <p>
-            Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen
-            in nur 15 Minuten täglich.
+            Spanisch, Italienisch oder Japanisch — lerne aus dem Deutschen in
+            nur 15 Minuten täglich.
           </p>
         </section>
+
+        <LearningStatistics
+          key={userId ?? "guest"}
+          userId={userId}
+          authLoading={authLoading}
+        />
 
         <section className={styles.section}>
           <h2>Welche Sprache wartet auf dich?</h2>
@@ -45,7 +51,10 @@ export default function HomePage({ userId, authLoading }) {
               <ExerciseCard
                 key={id}
                 {...card}
-                to={getExerciseHref({ exerciseType: id, targetLanguage: selectedLanguage })}
+                to={getExerciseHref({
+                  exerciseType: id,
+                  targetLanguage: selectedLanguage,
+                })}
               />
             ))}
           </div>

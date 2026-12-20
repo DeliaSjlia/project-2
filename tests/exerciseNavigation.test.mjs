@@ -69,6 +69,27 @@ test('an unknown language or exercise leads back to the start page', () => {
   }
 });
 
+test('difficulty selection uses unselected radio tiles and a disabled Weiter submit button', () => {
+  for (const language of ['es', 'it', 'ja']) {
+    for (const segment of ['vocabulary', 'translation', 'missing-word']) {
+      const html = render(`/${language}/${segment}`);
+      assert.match(html, /<legend[^>]*>Wähle eine Schwierigkeit<\/legend>/);
+      const radios = [...html.matchAll(/<input\b[^>]*>/g)].map(([input]) => input);
+      assert.equal(radios.length, 3);
+      const names = new Set(radios.map(input => /name="([^"]+)"/.exec(input)[1]));
+      assert.equal(names.size, 1);
+      for (const radio of radios) {
+        assert.match(radio, /type="radio"/);
+        assert.match(radio, /required=""/);
+        assert.doesNotMatch(radio, /checked=""/);
+      }
+      assert.equal((html.match(/c-form-control--select-grid/g) ?? []).length, 3);
+      assert.match(html, /<button[^>]*type="submit"[^>]*disabled=""[^>]*><span[^>]*>Weiter<\/span><\/button>/);
+      assert.doesNotMatch(html, /<a[^>]*href="[^"]*difficulty=/);
+    }
+  }
+});
+
 test('back links navigate round to groups to difficulties to home for every exercise and language', () => {
   for (const targetLanguage of ['es', 'it', 'ja']) {
     for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {

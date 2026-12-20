@@ -50,13 +50,13 @@ function render(url, ownWords, { error = null, userId = 'user-1' } = {}) {
 test('own words are offered as a group of their own below the difficulties', () => {
   const html = render('/es/vocabulary', words);
   assert.ok(html.indexOf('Hard (') < html.indexOf('Eigene Vokabeln (2 Wörter)'));
-  assert.match(html, /href="\/es\/vocabulary\?difficulty=own"/);
+  assert.match(html, /type="radio"[^>]*value="own"/);
   assert.match(render('/es/vocabulary', [words[0]]), /Eigene Vokabeln \(1 Wort\)/);
 });
 
 test('without own words the selection does not mention them', () => {
   for (const ownWords of [[], null]) {
-    assert.doesNotMatch(render('/es/vocabulary', ownWords), /Eigene Vokabeln|href="\/es\/vocabulary\/own"/);
+    assert.doesNotMatch(render('/es/vocabulary', ownWords), /Eigene Vokabeln|value="own"/);
   }
 });
 
@@ -68,11 +68,11 @@ test('the other exercises and guests have no own words', () => {
 });
 
 test('loading or failing own words do not block the normal exercises', () => {
-  assert.match(render('/es/vocabulary', null), /difficulty=beginner/);
+  assert.match(render('/es/vocabulary', null), /value="beginner"/);
 
   const failed = render('/es/vocabulary', null, { error: new Error('denied') });
   assert.match(failed, /Deine eigenen Vokabeln konnten nicht geladen werden/);
-  assert.match(failed, /difficulty=beginner/);
+  assert.match(failed, /value="beginner"/);
 
   const round = render(getExerciseHref({
     exerciseType: 'vocabulary', targetLanguage: 'es', difficulty: 'beginner', groupIds: ['es-beginner-food'], practice: true,

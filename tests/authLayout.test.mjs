@@ -52,7 +52,9 @@ test('authentication pages use the image banner and a single named theme button 
     const control = html.match(/<button\b[^>]*aria-label="Dunkler Modus"[^>]*>/)?.[0];
     assert.ok(control);
     assert.match(control, /type="button"/);
-    assert.match(control, /aria-pressed="false"/);
+    assert.match(control, /role="switch"/);
+    assert.match(control, /aria-checked="false"/);
+    assert.doesNotMatch(control, /aria-pressed=/);
     assert.match(html, /<form\b/);
     assert.match(html, /<footer\b/);
   }
@@ -72,7 +74,7 @@ test('saved theme preferences take priority over system preferences in both layo
   for (const theme of ['light', 'dark']) {
     withThemeEnvironment({ getItem: () => theme }, theme !== 'dark', () => {
       for (const pathname of ['/', '/login']) {
-        assert.ok(renderPage(pathname).includes(`aria-pressed="${theme === 'dark'}"`));
+        assert.ok(renderPage(pathname).includes(`aria-checked="${theme === 'dark'}"`));
       }
     });
   }
@@ -81,7 +83,7 @@ test('saved theme preferences take priority over system preferences in both layo
 test('the theme button uses the system preference when no valid preference was saved', () => {
   for (const prefersDark of [false, true]) {
     withThemeEnvironment({ getItem: () => 'invalid' }, prefersDark, () => {
-      assert.ok(themeButton().includes(`aria-pressed="${prefersDark}"`));
+      assert.ok(themeButton().includes(`aria-checked="${prefersDark}"`));
     });
   }
 });
@@ -90,6 +92,6 @@ test('blocked browser storage does not prevent the theme button from rendering',
   withThemeEnvironment({ getItem: () => { throw new Error('Storage blocked'); } }, true, () => {
     const html = themeButton();
     assert.match(html, /aria-label="Dunkler Modus"/);
-    assert.match(html, /aria-pressed="true"/);
+    assert.match(html, /aria-checked="true"/);
   });
 });
