@@ -1,4 +1,4 @@
-import bannerImage from "../assets/images/login-banner.png";
+import bannerImage from "../assets/images/login-banner.webp";
 import ThemeToggle from "./ThemeToggle.jsx";
 
 export default function AuthLayout({ children }) {
@@ -10,8 +10,8 @@ export default function AuthLayout({ children }) {
           src={bannerImage}
           alt=""
           aria-hidden="true"
-          width="1983"
-          height="793"
+          width="2172"
+          height="724"
           fetchPriority="high"
         />
         <p className="auth-banner__title">VocaBee</p>
