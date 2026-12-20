@@ -1,5 +1,6 @@
 // Words a user adds for themselves, stored in users/{userId}/vocabulary/{wordId}:
-//   sourceText (German), targetText, targetLanguage, hiragana? (Japanese only), createdAt
+//   sourceText (German), targetText, targetLanguage, hiragana? (Japanese only), createdAt,
+//   updatedAt? (after the first edit)
 // The limits here must match the rules for that path in firestore.rules.
 
 import { languages } from "../data/languages.js";
