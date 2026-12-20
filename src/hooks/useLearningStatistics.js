@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { subscribeToExerciseCompletions } from "../services/exerciseCompletionService.js";
-import { getDashboardStats } from "../utils/dashboardStats.js";
+import { getDashboardStats, getLanguageStats } from "../utils/dashboardStats.js";
 
-export default function useLearningDashboard(userId) {
+export default function useLearningStatistics(userId) {
   const [result, setResult] = useState(null);
   const [now, setNow] = useState(() => new Date());
 
@@ -30,5 +30,6 @@ export default function useLearningDashboard(userId) {
     error: current?.error,
     fromCache: current?.fromCache ?? false,
     ...getDashboardStats(current?.completions ?? [], now),
+    byLanguage: getLanguageStats(current?.completions ?? []),
   };
 }

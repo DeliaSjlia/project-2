@@ -12,15 +12,39 @@ export function getPracticeDay(date, timeZone = dashboardTimeZone) {
   return Date.UTC(part("year"), part("month") - 1, part("day")) / millisecondsPerDay;
 }
 
-export function getDashboardStats(completions, now = new Date(), timeZone = dashboardTimeZone) {
+function getUniqueCompletions(completions, timeZone) {
   const uniqueCompletions = new Map();
   for (const completion of completions) {
     if (completion.id && completion.completedAt != null && getPracticeDay(completion.completedAt, timeZone) !== null) {
       uniqueCompletions.set(completion.id, completion);
     }
   }
+  return [...uniqueCompletions.values()];
+}
+
+export function getLanguageStats(completions, timeZone = dashboardTimeZone) {
+  const byLanguage = new Map();
+  for (const completion of getUniqueCompletions(completions, timeZone)) {
+    if (!completion.targetLanguage) continue;
+    if (!byLanguage.has(completion.targetLanguage)) {
+      byLanguage.set(completion.targetLanguage, {
+        targetLanguage: completion.targetLanguage,
+        completedExercises: 0,
+        byExerciseType: { vocabulary: 0, translation: 0, missingWord: 0 },
+      });
+    }
+    const statistics = byLanguage.get(completion.targetLanguage);
+    statistics.completedExercises += 1;
+    const type = completion.exerciseType;
+    statistics.byExerciseType[type] = (statistics.byExerciseType[type] ?? 0) + 1;
+  }
+  return [...byLanguage.values()].sort((a, b) => a.targetLanguage.localeCompare(b.targetLanguage));
+}
+
+export function getDashboardStats(completions, now = new Date(), timeZone = dashboardTimeZone) {
+  const uniqueCompletions = getUniqueCompletions(completions, timeZone);
   const activeDays = new Set(
-    [...uniqueCompletions.values()].map((completion) => getPracticeDay(completion.completedAt, timeZone)),
+    uniqueCompletions.map((completion) => getPracticeDay(completion.completedAt, timeZone)),
   );
   const today = getPracticeDay(now, timeZone);
   let day = activeDays.has(today) ? today : today - 1;
@@ -39,5 +63,5 @@ export function getDashboardStats(completions, now = new Date(), timeZone = dash
     previousDay = practiceDay;
   }
 
-  return { completedExercises: uniqueCompletions.size, currentStreak, longestStreak };
+  return { completedExercises: uniqueCompletions.length, currentStreak, longestStreak };
 }
