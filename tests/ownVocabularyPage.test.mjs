@@ -53,14 +53,15 @@ function render(url) {
 test('the form asks for both languages, and for a reading only in Japanese', () => {
   for (const [language, label, hasReading] of [['es', 'Spanisch', false], ['it', 'Italienisch', false], ['ja', 'Japanisch', true]]) {
     const html = render(getOwnVocabularyHref(language));
-    assert.ok(html.includes(`Eigene Vokabeln · ${label}`));
+    assert.match(html, new RegExp(`checked="" value="${language}"`), 'the picker shows the language of the page');
+    assert.match(html, new RegExp(`<label>${label}<input[^>]*lang="${language}"[^>]*name="targetText"`));
     assert.equal((html.match(/required=""/g) ?? []).length, 2);
     assert.equal(html.includes('name="hiragana"'), hasReading);
     assert.ok(html.includes('href="/"'), 'Zurück leads to the start page');
   }
 });
 
-test('the list shows every word with its own delete button', () => {
+test('the list shows every word with a checkbox under a header row with the languages', () => {
   setWords([
     { id: 'w1', sourceText: 'Katze', targetText: '猫', hiragana: 'ねこ' },
     { id: 'w2', sourceText: 'Hallo', targetText: 'こんにちは' },
@@ -68,8 +69,14 @@ test('the list shows every word with its own delete button', () => {
   const html = render(getOwnVocabularyHref('ja'));
   assert.match(html, /Deine Vokabeln \(2\)/);
   assert.match(html, /猫 \(ねこ\)/);
-  assert.match(html, /aria-label="„Katze“ löschen"/);
-  assert.match(html, /aria-label="„Hallo“ löschen"/);
+  assert.match(html, /<th scope="col">Deutsch<\/th><th scope="col">Japanisch<\/th>/);
+  assert.match(html, /aria-label="Alle Vokabeln auswählen"/);
+  assert.match(html, /aria-label="„Katze“ auswählen"/);
+  assert.match(html, /aria-label="„Hallo“ auswählen"/);
+  assert.doesNotMatch(html, /löschen"/, 'rows have no delete button of their own');
+  assert.match(html, /<button[^>]*disabled=""[^>]*>.*Ausgewählte löschen</, 'nothing is selected yet');
+  assert.match(html, /<dialog[^>]*aria-labelledby="confirm-delete-title"/, 'deleting asks for confirmation first');
+  assert.doesNotMatch(html, /<dialog[^>]* open=/, 'the confirmation is closed until the user deletes');
 });
 
 test('HTML in a word is shown as text', () => {

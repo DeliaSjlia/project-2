@@ -1,15 +1,17 @@
-import { useEffect } from "react";
-import { Navigate, useParams } from "react-router";
+import { Fragment, useEffect } from "react";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import Button from "../components/ui/Button.jsx";
 import OwnWordForm from "../components/ownVocabulary/OwnWordForm.jsx";
 import OwnWordList from "../components/ownVocabulary/OwnWordList.jsx";
-import { getLanguage } from "../data/languages.js";
+import LanguagePicker from "../components/LanguagePicker.jsx";
+import { getOwnVocabularyHref } from "../utils/exerciseNavigation.js";
 import { isAvailableLanguage, saveSelectedLanguage } from "../utils/selectedLanguage.js";
 import styles from "../components/ownVocabulary/OwnVocabulary.module.css";
 
 export default function OwnVocabularyPage({ userId }) {
   const { language } = useParams();
+  const navigate = useNavigate();
 
   // A page opened by link also sets the language shown on the start page.
   useEffect(() => {
@@ -21,7 +23,7 @@ export default function OwnVocabularyPage({ userId }) {
   }
 
   return (
-    <div key={`${language}:${userId}`} className={styles.page}>
+    <div className={styles.page}>
       <Button
         variant="text"
         icon={<ArrowLeft />}
@@ -29,9 +31,18 @@ export default function OwnVocabularyPage({ userId }) {
       >
         Zurück
       </Button>
-      <h1>Eigene Vokabeln · {getLanguage(language).label}</h1>
-      <OwnWordForm userId={userId} targetLanguage={language} />
-      <OwnWordList userId={userId} targetLanguage={language} />
+      <h1>Eigene Vokabeln</h1>
+      {/* Outside the keyed part, so the picker keeps the keyboard focus when the language changes. */}
+      <LanguagePicker
+        compact
+        value={language}
+        onChange={(code) => navigate(getOwnVocabularyHref(code), { replace: true })}
+      />
+      {/* A new language starts with an empty form and its own list. */}
+      <Fragment key={`${language}:${userId}`}>
+        <OwnWordForm userId={userId} targetLanguage={language} />
+        <OwnWordList userId={userId} targetLanguage={language} />
+      </Fragment>
     </div>
   );
 }

@@ -64,6 +64,16 @@
   opacity: 1;
 }
 
+// "Some selected", e.g. a select-all box: a dash instead of the tick.
+.c-choice--checkbox .c-choice__input:indeterminate + .c-choice__indicator {
+  background: var(--c-primary);
+}
+
+.c-choice--checkbox .c-choice__input:indeterminate + .c-choice__indicator::after {
+  opacity: 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10h10' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .c-choice--radio .c-choice__indicator {
   border-radius: 50%;
 }

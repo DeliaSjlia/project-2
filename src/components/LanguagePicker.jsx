@@ -2,11 +2,12 @@ import { useId } from "react";
 import { languages } from "../data/languages";
 import styles from "./LanguagePicker.module.css";
 
-export default function LanguagePicker({ value, onChange }) {
+// compact: smaller tiles without the status line, for pages where the picker is not the focus.
+export default function LanguagePicker({ value, onChange, compact = false }) {
   const id = useId();
 
   return (
-    <fieldset className={styles.picker}>
+    <fieldset className={styles.picker} data-compact={compact || undefined}>
       <legend>Lernsprache auswählen</legend>
       <div className={styles.grid}>
         {languages.map((language) => (
