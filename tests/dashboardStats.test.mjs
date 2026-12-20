@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getDashboardStats, getPracticeDay } from '../src/utils/dashboardStats.js';
+import { getDashboardStats, getLanguageStats, getPracticeDay } from '../src/utils/dashboardStats.js';
 
 function completions(...dates) {
   return dates.map((completedAt, index) => ({ id: `completion-${index}`, completedAt }));
@@ -92,4 +92,37 @@ test('duplicate document IDs and invalid dates do not inflate the dashboard', ()
   const record = { id: 'same-completion', completedAt: '2026-11-24T10:00:00Z' };
   const records = [record, record, { id: 'invalid', completedAt: 'not-a-date' }, { id: 'pending', completedAt: null }];
   assert.deepEqual(getDashboardStats(records, new Date('2026-11-24T12:00:00Z')), { completedExercises: 1, currentStreak: 1, longestStreak: 1 });
+});
+
+test('language details count completed rounds separately for every exercise type', () => {
+  const records = [
+    { id: 'ja-v', targetLanguage: 'ja', exerciseType: 'vocabulary', completedAt: '2026-12-20T10:00:00Z', total: 10 },
+    { id: 'es-v', targetLanguage: 'es', exerciseType: 'vocabulary', completedAt: '2026-12-20T10:10:00Z', total: 5 },
+    { id: 'es-t', targetLanguage: 'es', exerciseType: 'translation', completedAt: '2026-12-20T10:20:00Z', total: 8 },
+    { id: 'es-v-retry', targetLanguage: 'es', exerciseType: 'vocabulary', completedAt: '2026-12-20T10:30:00Z', mode: 'mistakes', total: 2 },
+    { id: 'ja-m', targetLanguage: 'ja', exerciseType: 'missingWord', completedAt: '2026-12-20T10:40:00Z', total: 3 },
+  ];
+  const details = getLanguageStats(records);
+  assert.deepEqual(details, [
+    { targetLanguage: 'es', completedExercises: 3, byExerciseType: { vocabulary: 2, translation: 1, missingWord: 0 } },
+    { targetLanguage: 'ja', completedExercises: 2, byExerciseType: { vocabulary: 1, translation: 0, missingWord: 1 } },
+  ]);
+  assert.equal(details.reduce((sum, language) => sum + language.completedExercises, 0),
+    getDashboardStats(records, new Date('2026-12-20T12:00:00Z')).completedExercises);
+});
+
+test('language details use the same deduplication and date validation as the overview', () => {
+  const completion = { id: 'same', targetLanguage: 'it', exerciseType: 'translation', completedAt: '2026-12-20T10:00:00Z' };
+  const records = [completion, completion,
+    { ...completion, id: 'invalid', completedAt: 'invalid' },
+    { ...completion, id: 'pending', completedAt: null },
+    { ...completion, id: '' },
+  ];
+  assert.deepEqual(getLanguageStats(records), [
+    { targetLanguage: 'it', completedExercises: 1, byExerciseType: { vocabulary: 0, translation: 1, missingWord: 0 } },
+  ]);
+});
+
+test('language details contain no invented activity for an empty history', () => {
+  assert.deepEqual(getLanguageStats([]), []);
 });
