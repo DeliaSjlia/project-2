@@ -2,9 +2,11 @@ import { getLanguage } from "../../data/languages.js";
 import { maxWordLength } from "../../utils/userVocabulary.js";
 
 // The inputs of one word, shared by the add form and the edit dialog.
-// firstInputRef points to the German input, for moving the focus there.
-export default function OwnWordFields({ word, setField, targetLanguage, saving, firstInputRef }) {
+// firstInputRef points to the German input, for moving the focus there. Inputs named
+// in invalidFields are marked invalid and described by the element with errorId.
+export default function OwnWordFields({ word, setField, targetLanguage, saving, firstInputRef, invalidFields = [], errorId }) {
   function getInputProps(field, language) {
+    const invalid = invalidFields.includes(field);
     return {
       name: field,
       type: "text",
@@ -21,6 +23,8 @@ export default function OwnWordFields({ word, setField, targetLanguage, saving, 
       maxLength: maxWordLength,
       autoComplete: "off",
       autoCapitalize: "none",
+      "aria-invalid": invalid || undefined,
+      "aria-describedby": invalid ? errorId : undefined,
     };
   }
 

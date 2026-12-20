@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ListChecks, ListX, Pencil, Trash2 } from "lucide-react";
 import Button from "../ui/Button.jsx";
+import OwnWordDeleteDialog from "./OwnWordDeleteDialog.jsx";
 import OwnWordEditDialog from "./OwnWordEditDialog.jsx";
 import useUserWords from "../../hooks/useUserWords.js";
 import { deleteUserWord } from "../../services/userVocabularyService.js";
@@ -31,10 +32,13 @@ export default function OwnWordList({ userId, targetLanguage }) {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  // What the last delete or edit did, for screen readers and as a visible note.
+  const [status, setStatus] = useState("");
+  const deleteHintId = useId();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   // The word as it was when the edit started; it stays in the dialog even if it changes meanwhile.
   const [editingWord, setEditingWord] = useState(null);
   const heading = useRef(null);
-  const confirmDialog = useRef(null);
 
   // Words deleted elsewhere drop out of the selection on their own.
   const selectedWords = words?.filter((word) => selectedIds.has(word.id)) ?? [];
@@ -61,12 +65,20 @@ export default function OwnWordList({ userId, targetLanguage }) {
   }
 
   function askToDelete() {
+    // Stays focusable while nothing is selected, so it can be found; it only explains then.
+    if (selectedWords.length === 0) return;
     setDeleteError("");
-    confirmDialog.current?.showModal();
+    setStatus("");
+    setConfirmingDelete(true);
   }
 
+  function startEditing(word) {
+    setStatus("");
+    setEditingWord(word);
+  }
+
+  // Called after the confirmation has closed.
   async function handleDelete() {
-    confirmDialog.current?.close();
     const toDelete = selectedWords;
     setDeleting(true);
     // The selected rows disappear, so keep the keyboard focus in the list.
@@ -85,6 +97,9 @@ export default function OwnWordList({ userId, targetLanguage }) {
     // Words that could not be deleted stay selected, so the user can try again.
     setSelectedIds(new Set(failed.map((word) => word.id)));
     setDeleting(false);
+    const deleted = toDelete.filter((word) => !failed.includes(word));
+    if (deleted.length === 1) setStatus(`„${deleted[0].sourceText}“ wurde gelöscht.`);
+    else if (deleted.length > 1) setStatus(`${deleted.length} Vokabeln wurden gelöscht.`);
     if (failed.length > 0) {
       const names = failed.map((word) => `„${word.sourceText}“`).join(", ");
       setDeleteError(
@@ -102,8 +117,9 @@ export default function OwnWordList({ userId, targetLanguage }) {
         {words?.length > 0 && (
           <div className={styles.listActions}>
             <Button
-              variant="text"
+              variant="plain"
               size="sm"
+              icon={selectedWords.length === 0 ? <ListChecks /> : <ListX />}
               disabled={deleting}
               onClick={toggleAll}
             >
@@ -112,9 +128,11 @@ export default function OwnWordList({ userId, targetLanguage }) {
                 : "Auswahl aufheben"}
             </Button>
             <Button
-              variant="text"
+              variant="plain"
               size="sm"
-              disabled={selectedWords.length === 0}
+              icon={<Trash2 />}
+              aria-disabled={selectedWords.length === 0 || undefined}
+              aria-describedby={selectedWords.length === 0 ? deleteHintId : undefined}
               loading={deleting}
               onClick={askToDelete}
             >
@@ -123,44 +141,28 @@ export default function OwnWordList({ userId, targetLanguage }) {
                 ? "Ausgewählte löschen"
                 : "Alle löschen"}
             </Button>
+            <span id={deleteHintId} className={styles.visuallyHidden}>
+              Wähle zuerst Vokabeln aus.
+            </span>
           </div>
         )}
       </div>
-      {/* The first button gets the focus, so Enter cancels rather than deletes. Escape cancels too. */}
-      <dialog
-        ref={confirmDialog}
-        className={styles.dialog}
-        aria-labelledby="confirm-delete-title"
-        aria-describedby="confirm-delete-text"
-      >
-        <h3 id="confirm-delete-title">
-          {selectedWords.length === 1
-            ? "Vokabel löschen?"
-            : `${selectedWords.length} Vokabeln löschen?`}
-        </h3>
-        <p id="confirm-delete-text">
-          {selectedWords.length === 1
-            ? `„${selectedWords[0].sourceText}“ wird endgültig gelöscht.`
-            : "Die ausgewählten Vokabeln werden endgültig gelöscht."}
-        </p>
-        <div className={styles.dialogActions}>
-          <Button
-            variant="ghost"
-            onClick={() => confirmDialog.current?.close()}
-          >
-            Abbrechen
-          </Button>
-          <Button icon={<Trash2 />} onClick={handleDelete}>
-            Löschen
-          </Button>
-        </div>
-      </dialog>
+      {/* Always in the page, so a screen reader notices when the text changes. */}
+      <p role="status" className={status ? undefined : styles.visuallyHidden}>{status}</p>
+      {confirmingDelete && (
+        <OwnWordDeleteDialog
+          words={selectedWords}
+          onConfirm={handleDelete}
+          onClose={() => setConfirmingDelete(false)}
+        />
+      )}
       {editingWord && (
         <OwnWordEditDialog
           key={editingWord.id}
           userId={userId}
           word={editingWord}
           targetLanguage={targetLanguage}
+          onSaved={(text) => setStatus(`„${text}“ wurde gespeichert.`)}
           onClose={() => setEditingWord(null)}
         />
       )}
@@ -221,7 +223,7 @@ export default function OwnWordList({ userId, targetLanguage }) {
                     iconOnly
                     aria-label={`„${word.sourceText}“ bearbeiten`}
                     disabled={deleting}
-                    onClick={() => setEditingWord(word)}
+                    onClick={() => startEditing(word)}
                   />
                 </td>
               </tr>

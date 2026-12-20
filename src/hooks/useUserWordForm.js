@@ -15,6 +15,8 @@ function getSaveErrorMessage(error) {
 export default function useUserWordForm(save, { initialWord = emptyWord, clearAfterSave = false } = {}) {
   const [word, setWord] = useState(initialWord);
   const [error, setError] = useState("");
+  // The inputs the error is about; empty for errors such as a lost connection.
+  const [invalidFields, setInvalidFields] = useState([]);
   const [savedText, setSavedText] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -26,6 +28,7 @@ export default function useUserWordForm(save, { initialWord = emptyWord, clearAf
     event.preventDefault();
     if (saving) return false;
     setError("");
+    setInvalidFields([]);
     setSavedText("");
 
     // Offline, Firestore would wait for a connection and the form would never finish.
@@ -42,11 +45,12 @@ export default function useUserWordForm(save, { initialWord = emptyWord, clearAf
       return true;
     } catch (saveError) {
       setError(getSaveErrorMessage(saveError));
+      setInvalidFields(saveError.fields ?? []);
       return false;
     } finally {
       setSaving(false);
     }
   }
 
-  return { word, setField, error, savedText, saving, submit };
+  return { word, setField, error, invalidFields, savedText, saving, submit };
 }

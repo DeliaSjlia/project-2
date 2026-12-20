@@ -1,56 +1,56 @@
-import { useEffect, useId, useRef } from "react";
+import { useId, useRef } from "react";
 import Button from "../ui/Button.jsx";
+import Dialog from "../ui/Dialog.jsx";
 import OwnWordFields from "./OwnWordFields.jsx";
 import useUserWordForm from "../../hooks/useUserWordForm.js";
 import { updateUserWord } from "../../services/userVocabularyService.js";
 import styles from "./OwnVocabulary.module.css";
 
-// Opens as a modal as soon as it is shown. Saving, Abbrechen and Escape close it, and the
-// browser then returns the focus to the edit button. onClose is called after every close,
-// so the list can remove the dialog.
-export default function OwnWordEditDialog({ userId, word, targetLanguage, onClose }) {
+// Saving, Abbrechen and Escape close the dialog; onClose is called after every close.
+// onSaved receives the saved German text, for announcing the save outside the dialog.
+export default function OwnWordEditDialog({ userId, word, targetLanguage, onSaved, onClose }) {
   const dialog = useRef(null);
   const firstInput = useRef(null);
-  const titleId = useId();
-  const { word: fields, setField, error, saving, submit } = useUserWordForm(
+  const formId = useId();
+  const errorId = useId();
+  const { word: fields, setField, error, invalidFields, saving, submit } = useUserWordForm(
     (edited) => updateUserWord(userId, word.id, { ...edited, targetLanguage }),
     { initialWord: { sourceText: word.sourceText, targetText: word.targetText, hiragana: word.hiragana ?? "" } },
   );
 
-  useEffect(() => {
-    // In development React runs effects twice; the dialog is already open the second time.
-    if (!dialog.current.open) dialog.current.showModal();
-    firstInput.current?.focus();
-  }, []);
-
   async function handleSubmit(event) {
-    if (await submit(event)) dialog.current?.close();
+    if (!(await submit(event))) return;
+    onSaved?.(fields.sourceText.trim());
+    dialog.current?.close();
   }
 
   return (
-    <dialog
+    <Dialog
       ref={dialog}
-      className={styles.dialog}
-      aria-labelledby={titleId}
+      title="Vokabel bearbeiten"
+      busy={saving}
+      initialFocusRef={firstInput}
       onClose={onClose}
-      // Escape must not hide a save that is still running.
-      onCancel={(event) => { if (saving) event.preventDefault(); }}
+      actions={(
+        <>
+          <Button variant="ghost" disabled={saving} onClick={() => dialog.current?.close()}>Abbrechen</Button>
+          {/* Outside the form, so linked by its id; Enter in a field still submits. */}
+          <Button type="submit" form={formId} loading={saving}>Speichern</Button>
+        </>
+      )}
     >
-      <h3 id={titleId}>Vokabel bearbeiten</h3>
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form id={formId} className={styles.form} onSubmit={handleSubmit}>
         <OwnWordFields
           word={fields}
           setField={setField}
           targetLanguage={targetLanguage}
           saving={saving}
           firstInputRef={firstInput}
+          invalidFields={invalidFields}
+          errorId={errorId}
         />
-        {error && <p role="alert" className={styles.error}>{error}</p>}
-        <div className={styles.dialogActions}>
-          <Button variant="ghost" disabled={saving} onClick={() => dialog.current?.close()}>Abbrechen</Button>
-          <Button type="submit" loading={saving}>Speichern</Button>
-        </div>
+        {error && <p id={errorId} role="alert" className={styles.error}>{error}</p>}
       </form>
-    </dialog>
+    </Dialog>
   );
 }

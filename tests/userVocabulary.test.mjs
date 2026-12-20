@@ -48,3 +48,16 @@ test('a stored word can be practised in both directions', () => {
   assert.equal(getVocabularySides(stored).front.language, 'de');
   assert.equal(getVocabularySides(stored, 'reverse').front.text, 'la casa');
 });
+
+test('an error names the inputs it is about', () => {
+  const fieldsOf = (input) => {
+    try { getUserWordData(input); } catch (error) { return error.fields; }
+    return null;
+  };
+  assert.deepEqual(fieldsOf({ ...word, sourceText: ' ' }), ['sourceText']);
+  assert.deepEqual(fieldsOf({ ...word, sourceText: '', targetText: '' }), ['sourceText', 'targetText']);
+  assert.deepEqual(fieldsOf({ ...word, targetText: 'a'.repeat(maxWordLength + 1) }), ['targetText']);
+  const cat = { sourceText: 'Katze', targetText: '猫', targetLanguage: 'ja' };
+  assert.deepEqual(fieldsOf({ ...cat, hiragana: '猫' }), ['hiragana']);
+  assert.deepEqual(fieldsOf({ ...cat, hiragana: 'ね'.repeat(maxWordLength + 1) }), ['hiragana']);
+});

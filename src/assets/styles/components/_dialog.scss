@@ -1,0 +1,29 @@
+.c-dialog {
+  inline-size: min(90vw, 420px);
+  padding: calc(var(--space-unit) * 6);
+  border: var(--border-width-thin) solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  color: inherit;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+}
+
+.c-dialog__title {
+  margin-block: 0 calc(var(--space-unit) * 4);
+  font-size: 1.25rem;
+}
+
+.c-dialog__description {
+  margin-block: 0 calc(var(--space-unit) * 4);
+}
+
+.c-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--space-unit) * 3);
+  margin-block-start: calc(var(--space-unit) * 6);
+}

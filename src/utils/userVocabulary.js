@@ -8,31 +8,38 @@ import { containsKanji } from "./japaneseReading.js";
 
 export const maxWordLength = 200;
 
-function getText(value, label) {
+// An error for the user. fields names the inputs it is about, so a form can mark them.
+function wordError(message, fields) {
+  return Object.assign(new Error(message), { fields });
+}
+
+function getText(value, label, field) {
   const text = typeof value === "string" ? value.trim() : "";
   if (text.length > maxWordLength) {
-    throw new Error(`${label}: höchstens ${maxWordLength} Zeichen.`);
+    throw wordError(`${label}: höchstens ${maxWordLength} Zeichen.`, [field]);
   }
   return text;
 }
 
-// Turns form input into the data to store. Throws an error with a message for the user.
+// Turns form input into the data to store. Throws an error with a message for the user
+// and, where it is about inputs, their names in error.fields.
 export function getUserWordData({ sourceText, targetText, targetLanguage, hiragana }) {
   const language = languages.find((entry) => entry.code === targetLanguage);
   if (!language) throw new Error("Unbekannte Sprache.");
 
   const data = {
-    sourceText: getText(sourceText, "Deutsch"),
-    targetText: getText(targetText, language.label),
+    sourceText: getText(sourceText, "Deutsch", "sourceText"),
+    targetText: getText(targetText, language.label, "targetText"),
     targetLanguage,
   };
   if (!data.sourceText || !data.targetText) {
-    throw new Error(`Bitte fülle die Felder Deutsch und ${language.label} aus.`);
+    const empty = ["sourceText", "targetText"].filter((field) => !data[field]);
+    throw wordError(`Bitte fülle die Felder Deutsch und ${language.label} aus.`, empty);
   }
 
-  const reading = targetLanguage === "ja" ? getText(hiragana, "Hiragana") : "";
+  const reading = targetLanguage === "ja" ? getText(hiragana, "Hiragana", "hiragana") : "";
   if (containsKanji(reading)) {
-    throw new Error("Die Lesung in Hiragana darf keine Kanji enthalten.");
+    throw wordError("Die Lesung in Hiragana darf keine Kanji enthalten.", ["hiragana"]);
   }
   return reading ? { ...data, hiragana: reading } : data;
 }
