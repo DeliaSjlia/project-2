@@ -23,6 +23,14 @@
   font-size: 2rem;
 }
 
+.picker[data-compact] :global(.c-form-control__label) {
+  padding-block: 0.5rem;
+}
+
+.picker[data-compact] .flag {
+  font-size: 1.5rem;
+}
+
 @media (max-width: 600px) {
   .picker:global(.c-control-group--grid) > div {
     grid-template-columns: 1fr;

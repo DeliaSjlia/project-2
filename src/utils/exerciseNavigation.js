@@ -34,3 +34,8 @@ export function getExerciseHref({ targetLanguage = "es", exerciseType, ...select
   const search = getExerciseSearch(selection).toString();
   return `/${targetLanguage}/${exerciseSegments[exerciseType]}${search ? `?${search}` : ""}`;
 }
+
+// The page where users add and delete their own words.
+export function getOwnVocabularyHref(targetLanguage) {
+  return `${getExerciseHref({ exerciseType: "vocabulary", targetLanguage })}/own`;
+}

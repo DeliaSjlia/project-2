@@ -1,12 +1,14 @@
 import { matchPath, Navigate, Route, Routes, useLocation } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import SignedOutRoute from "./components/SignedOutRoute.jsx";
 import CompletionSaveStatus from "./components/CompletionSaveStatus";
 import { useAuth } from "./hooks/useAuth.js";
 import useCompletionSaver from "./hooks/useCompletionSaver";
 import HomePage from "./pages/HomePage.jsx";
 import ExercisePage from "./pages/ExercisePage.jsx";
+import OwnVocabularyPage from "./pages/OwnVocabularyPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import PasswordPage from "./pages/PasswordPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -31,16 +33,28 @@ export default function App() {
           <Route
             path="/"
             element={
-              <HomePage userId={userId} authLoading={authLoading} />
+              <ProtectedRoute user={user} isLoading={authLoading}>
+                <HomePage userId={userId} authLoading={authLoading} />
+              </ProtectedRoute>
             }
           />
           <Route
             path="/:language/:exercise"
             element={
-              <ExercisePage
-                userId={userId}
-                onRoundComplete={saving.onRoundComplete}
-              />
+              <ProtectedRoute user={user} isLoading={authLoading}>
+                <ExercisePage
+                  userId={userId}
+                  onRoundComplete={saving.onRoundComplete}
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/:language/vocabulary/own"
+            element={
+              <ProtectedRoute user={user} isLoading={authLoading}>
+                <OwnVocabularyPage userId={userId} />
+              </ProtectedRoute>
             }
           />
           <Route

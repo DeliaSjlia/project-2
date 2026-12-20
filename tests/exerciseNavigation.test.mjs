@@ -13,12 +13,14 @@ let ExercisePage;
 
 before(async () => {
   const mockContentHook = fileURLToPath(new URL('./mocks/useExerciseContent.mock.js', import.meta.url));
+  const mockUserWords = fileURLToPath(new URL('./mocks/useUserWords.mock.js', import.meta.url));
   server = await createServer({
     server: { middlewareMode: true, hmr: false },
     plugins: [{
       name: 'mock-exercise-content',
       enforce: 'pre',
       resolveId(id) {
+        if (id.endsWith('/hooks/useUserWords.js')) return mockUserWords;
         return id.endsWith('/hooks/useExerciseContent.js') ? mockContentHook : null;
       },
     }],

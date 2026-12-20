@@ -4,11 +4,12 @@ import FormControl from "./ui/FormControl";
 import ControlGroup from "./ui/ControlGroup";
 import styles from "./LanguagePicker.module.css";
 
-export default function LanguagePicker({ value, onChange }) {
+// compact: smaller tiles, for pages where the picker is not the focus.
+export default function LanguagePicker({ value, onChange, compact = false }) {
   const id = useId();
 
   return (
-    <ControlGroup legend="Lernsprache auswählen" layout="grid" className={styles.picker}>
+    <ControlGroup legend="Lernsprache auswählen" layout="grid" className={styles.picker} data-compact={compact || undefined}>
       {languages.map((language) => (
         <FormControl
           key={language.code}

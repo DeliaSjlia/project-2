@@ -1,0 +1,118 @@
+.page {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--space-unit) * 8);
+  max-inline-size: 75ch;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--space-unit) * 4);
+  inline-size: 100%;
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--space-unit) * 4);
+  inline-size: min(100%, 420px);
+}
+
+.form label {
+  display: grid;
+  gap: var(--space-unit);
+  inline-size: 100%;
+}
+
+.form input {
+  inline-size: 100%;
+  padding: calc(var(--space-unit) * 3);
+  border: var(--border-width-thin) solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  color: var(--c-heading);
+  font: inherit;
+}
+
+.form input:focus-visible {
+  outline: var(--border-width-thick) solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.error {
+  color: light-dark(#dc2626, #f87171);
+}
+
+.listHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 4);
+  inline-size: 100%;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 4) calc(var(--space-unit) * 2) 0;
+  border-block-end: var(--border-width-thin) solid var(--c-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table th {
+  color: var(--c-heading);
+  font-weight: 600;
+}
+
+.table thead th {
+  border-block-end-width: var(--border-width-thick);
+}
+
+.table .selectCell {
+  inline-size: 1%;
+  padding-inline-end: calc(var(--space-unit) * 3);
+}
+
+.selectBox {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+
+.table tr[data-selected] td {
+  background: color-mix(in srgb, var(--c-primary) 8%, transparent);
+}
+
+.dialog {
+  max-inline-size: min(90vw, 420px);
+  padding: calc(var(--space-unit) * 6);
+  border: var(--border-width-thin) solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.dialog h3 {
+  margin-block-start: 0;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--space-unit) * 3);
+  margin-block-start: calc(var(--space-unit) * 6);
+}
