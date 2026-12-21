@@ -1,15 +1,18 @@
+import { Languages } from "lucide-react";
 import WrittenExercise from "./exercises/WrittenExercise";
 import ExerciseSelection from "./exercises/ExerciseSelection";
+import Card from "./ui/Card";
 import { getLanguage } from "../data/languages";
 
-function renderPrompt({ item, input, inputId, targetLanguage }) {
+export function TranslationPrompt({ item, promptId, promptRef, instructionId, targetLanguage }) {
   return (
-    <>
-      <h3>{getLanguage(targetLanguage).translationInstruction}</h3>
-      <p lang="de">{item.prompt}</p>
-      <label htmlFor={inputId}>Deine Übersetzung</label>
-      {input}
-    </>
+    <Card as="div" className="c-card--learning c-written-question__prompt" aria-labelledby={promptId}>
+      <div className="c-written-question__instruction">
+        <span className="c-icon-background" aria-hidden="true"><Languages size={24} /></span>
+        <p id={instructionId}>{getLanguage(targetLanguage).translationInstruction}</p>
+      </div>
+      <h2 id={promptId} ref={promptRef} tabIndex={-1} lang={item.sourceLanguage ?? "de"} aria-describedby={instructionId}>{item.prompt}</h2>
+    </Card>
   );
 }
 
@@ -26,7 +29,7 @@ export default function TranslationExercise({ exercises = [], groups, targetLang
           exercises={selectedItems}
           backTo={selectionHref}
           onRoundComplete={onRoundComplete}
-          renderPrompt={renderPrompt}
+          renderPrompt={TranslationPrompt}
         />
       )}
     </ExerciseSelection>

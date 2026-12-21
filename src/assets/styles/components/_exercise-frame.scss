@@ -1,0 +1,89 @@
+.c-exercise-frame {
+  display: grid;
+  gap: calc(var(--space-unit) * 4);
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+.c-exercise-frame > .btn {
+  justify-self: start;
+}
+
+.c-exercise-frame__meta {
+  max-inline-size: 100%;
+  padding: var(--space-unit) calc(var(--space-unit) * 3);
+  border: var(--border-width-thin) solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-surface);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.c-exercise-progress {
+  gap: calc(var(--space-unit) * 3);
+  padding: calc(var(--space-unit) * 4);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--c-surface);
+  font-size: 0.875rem;
+}
+
+.c-exercise-progress strong {
+  color: var(--c-primary);
+}
+
+.c-exercise-progress__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 2) calc(var(--space-unit) * 4);
+  min-inline-size: 0;
+}
+
+.c-exercise-progress progress {
+  display: block;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-secondary);
+  color: var(--c-primary);
+  accent-color: var(--c-primary);
+}
+
+.c-exercise-progress progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--c-secondary);
+}
+
+.c-exercise-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--c-primary);
+}
+
+.c-exercise-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--c-primary);
+}
+
+.c-exercise-results {
+  gap: calc(var(--space-unit) * 6);
+  border-radius: var(--radius-panel);
+  background: var(--c-surface);
+}
+
+.c-exercise-results__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-unit) * 3);
+}
+
+@media (forced-colors: active) {
+  .c-exercise-progress progress {
+    appearance: auto;
+  }
+}

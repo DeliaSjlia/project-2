@@ -9,3 +9,9 @@
   white-space: nowrap;
   border: 0;
 }
+
+// Headings receive programmatic focus to announce new content.
+// Interactive controls keep their own visible focus indicators.
+:is(h1, h2, h3)[tabindex="-1"]:focus {
+  outline: none;
+}

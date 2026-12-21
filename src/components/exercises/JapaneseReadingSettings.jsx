@@ -51,10 +51,10 @@ export default function JapaneseReadingSettings({ checked, onChange, disabled = 
       <Toggle
         label={variant === "row" ? (
           <span className="c-japanese-reading-settings__label">
-            <span>Lesung in Hiragana anzeigen</span>
+            <span>Hiragana</span>
             <span className="c-japanese-reading-settings__description">Lesehilfe für japanische Wörter</span>
           </span>
-        ) : "Lesung in Hiragana anzeigen"}
+        ) : "Hiragana"}
         checked={checked && !disabled}
         disabled={disabled}
         aria-describedby={disabled ? disabledHintId : undefined}

@@ -21,11 +21,6 @@
   overflow-wrap: anywhere;
 }
 
-.c-page-intro h1:focus-visible {
-  outline: var(--border-width-thick) solid var(--c-focus);
-  outline-offset: calc(var(--space-unit) * 2);
-}
-
 .c-page-intro p {
   max-inline-size: 60ch;
 }
@@ -63,6 +58,18 @@
   display: grid;
   place-items: center;
   min-inline-size: 0;
+}
+
+.c-page-intro--compact {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.c-page-intro--compact .c-page-intro__meta {
+  justify-content: space-between;
 }
 
 @media (max-width: 30rem) {

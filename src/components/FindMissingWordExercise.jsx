@@ -95,11 +95,11 @@ function ClozeQuestion({ item, result, targetLanguage, showHiragana, recordAnswe
 function ClozeRound({ exercises, targetLanguage, showHiragana = false, backTo, onRoundComplete }) {
   const round = useExerciseRound(exercises, { exerciseType: "missingWord", targetLanguage, onRoundComplete });
   const [hiraganaVisible, setHiraganaVisible] = useState(showHiragana);
+  const settings = targetLanguage === "ja" && round.currentItem && (
+    <JapaneseReadingSettings checked={hiraganaVisible} disabled={!hasKanjiContent(round.currentItem)} onChange={setHiraganaVisible} />
+  );
   return (
-    <ExerciseFrame title="Lückentext" round={round} backTo={backTo}>
-      {targetLanguage === "ja" && round.currentItem && (
-        <JapaneseReadingSettings checked={hiraganaVisible} disabled={!hasKanjiContent(round.currentItem)} onChange={setHiraganaVisible} />
-      )}
+    <ExerciseFrame title="Lückentext" settings={settings} round={round} backTo={backTo}>
       {round.currentItem && (
         <ClozeQuestion
           key={`${round.roundNumber}:${round.currentIndex}`}

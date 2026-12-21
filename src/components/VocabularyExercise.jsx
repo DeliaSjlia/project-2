@@ -2,51 +2,22 @@ import { useState } from "react";
 import useExerciseRound from "../hooks/useExerciseRound";
 import ExerciseFrame from "./exercises/ExerciseFrame";
 import ExerciseSelection from "./exercises/ExerciseSelection";
-import JapaneseReading from "./exercises/JapaneseReading";
+import VocabularyCard from "./exercises/VocabularyCard";
 import JapaneseReadingSettings from "./exercises/JapaneseReadingSettings";
 import { hasKanjiContent } from "../utils/japaneseReading";
-import { getVocabularySides } from "../utils/vocabularyDirection";
 import { getLanguage } from "../data/languages";
-
-function VocabularyCard({ word, direction, onAnswer, showHiragana }) {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const sides = getVocabularySides(word, direction);
-  const visibleSide = isFlipped ? sides.back : sides.front;
-
-  return (
-    <>
-      <p>{isFlipped ? "Übersetzung" : "Tippe auf die Karte, um die Übersetzung zu sehen."}</p>
-      <button type="button" onClick={() => setIsFlipped((previous) => !previous)}>
-        <span lang={visibleSide.language}>
-          {visibleSide.text}
-        </span>
-      </button>
-      <JapaneseReading
-        text={visibleSide.text}
-        reading={visibleSide.reading}
-        visible={visibleSide.language === "ja" && showHiragana}
-      />
-      {isFlipped && (
-        <div>
-          <button type="button" onClick={() => onAnswer(false)}>Nicht gewusst</button>
-          <button type="button" onClick={() => onAnswer(true)}>Gewusst ✓</button>
-        </div>
-      )}
-    </>
-  );
-}
 
 function VocabularyRound({ words, targetLanguage, direction, showHiragana, backTo, onRoundComplete }) {
   const round = useExerciseRound(words, { exerciseType: "vocabulary", targetLanguage, onRoundComplete });
   const [hiraganaVisible, setHiraganaVisible] = useState(showHiragana);
   const language = getLanguage(targetLanguage);
   const directionLabel = direction === "reverse" ? `${language.label} → Deutsch` : `Deutsch → ${language.label}`;
+  const settings = targetLanguage === "ja" && round.currentItem && (
+    <JapaneseReadingSettings checked={hiraganaVisible} disabled={!hasKanjiContent(round.currentItem)} onChange={setHiraganaVisible} />
+  );
 
   return (
-    <ExerciseFrame title={`Vokabeln üben · ${directionLabel}`} round={round} backTo={backTo} vocabulary>
-      {targetLanguage === "ja" && round.currentItem && (
-        <JapaneseReadingSettings checked={hiraganaVisible} disabled={!hasKanjiContent(round.currentItem)} onChange={setHiraganaVisible} />
-      )}
+    <ExerciseFrame title="Vokabeln üben" meta={directionLabel} settings={settings} round={round} backTo={backTo} vocabulary>
       {round.currentItem && (
         <VocabularyCard
           key={`${round.roundNumber}:${round.currentIndex}`}

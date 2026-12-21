@@ -11,6 +11,7 @@ let server;
 let HomePage;
 let ExercisePage;
 let ExerciseSelection;
+let VocabularyCard;
 
 before(async () => {
   const mockContentHook = fileURLToPath(new URL('./mocks/useExerciseContent.mock.js', import.meta.url));
@@ -27,6 +28,7 @@ before(async () => {
   ({ default: HomePage } = await server.ssrLoadModule('/src/pages/HomePage.jsx'));
   ({ default: ExercisePage } = await server.ssrLoadModule('/src/pages/ExercisePage.jsx'));
   ({ default: ExerciseSelection } = await server.ssrLoadModule('/src/components/exercises/ExerciseSelection.jsx'));
+  ({ default: VocabularyCard } = await server.ssrLoadModule('/src/components/exercises/VocabularyCard.jsx'));
 });
 
 after(async () => {
@@ -69,6 +71,82 @@ test('an unknown language or exercise leads back to the start page', () => {
   }
 });
 
+test('vocabulary cards label the native reveal button and keep the answer hidden until requested', () => {
+  const word = { sourceLanguage: 'de', sourceText: 'Wasser', targetLanguage: 'ja', targetText: '水', hiragana: 'みず' };
+  for (const direction of ['forward', 'reverse']) {
+    const html = renderToStaticMarkup(createElement(VocabularyCard, { word, direction, showHiragana: true, onAnswer: () => {} }));
+    const reveal = html.match(/<button\b[^>]*aria-expanded="false"[^>]*>[\s\S]*?<\/button>/)?.[0];
+    assert.ok(reveal);
+    assert.match(reveal, /type="button"/);
+    const answerId = reveal.match(/aria-controls="([^"]+)"/)?.[1];
+    assert.ok(answerId);
+    assert.ok(html.includes(`<div id="${answerId}" hidden=""`));
+    const answerHeading = html.match(/<h3[^>]*class="c-vocabulary-card__answer"[^>]*>/)?.[0];
+    assert.ok(answerHeading);
+    assert.match(answerHeading, /tabindex="-1"/);
+    assert.ok(answerHeading.includes(`lang="${direction === 'forward' ? 'ja' : 'de'}"`));
+    const answerLanguageId = answerHeading.match(/aria-describedby="([^"]+)"/)?.[1];
+    assert.ok(answerLanguageId);
+    assert.ok(html.includes(`id="${answerLanguageId}"`));
+    for (const attribute of ['aria-labelledby', 'aria-describedby']) {
+      const id = reveal.match(new RegExp(`${attribute}="([^"]+)"`))?.[1];
+      assert.ok(id);
+      assert.ok(html.includes(`id="${id}"`));
+    }
+    assert.match(reveal, /Karte aufdecken/);
+    assert.doesNotMatch(html, />Noch unsicher<|>Gewusst</);
+    const front = html.match(/<div class="c-vocabulary-card__front">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(front);
+    assert.match(front, /<h2[^>]*tabindex="-1"/);
+    assert.ok(front.includes(direction === 'forward' ? '>Wasser</h2>' : '>水</h2>'));
+    assert.ok(front.includes(`lang="${direction === 'forward' ? 'de' : 'ja'}"`));
+  }
+});
+
+test('Hiragana readings follow the Japanese card side and respect the preference in both directions', () => {
+  const word = { sourceLanguage: 'de', sourceText: 'Wasser', targetLanguage: 'ja', targetText: '水', hiragana: 'みず' };
+  for (const direction of ['forward', 'reverse']) {
+    for (const showHiragana of [true, false]) {
+      const html = renderToStaticMarkup(createElement(VocabularyCard, { word, direction, showHiragana, onAnswer: () => {} }));
+      const front = html.match(/<div class="c-vocabulary-card__front">([\s\S]*?)<\/div>/)?.[1];
+      const back = html.match(/<div[^>]*hidden=""[^>]*class="c-vocabulary-card__translation">([\s\S]*?)<\/div>/)?.[1];
+      assert.ok(front);
+      assert.ok(back);
+      assert.equal(front.includes('Lesung:'), showHiragana && direction === 'reverse');
+      assert.equal(back.includes('Lesung:'), showHiragana && direction === 'forward');
+    }
+  }
+});
+
+test('vocabulary rounds have one main heading and native progress based on answered cards', () => {
+  for (const targetLanguage of ['es', 'it', 'ja']) {
+    const html = render(getExerciseHref({ exerciseType: 'vocabulary', targetLanguage, difficulty: 'beginner', groupIds: [`${targetLanguage}-beginner-food`], practice: true }));
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+    const titleId = html.match(/<h1 id="([^"]+)"/)?.[1];
+    assert.ok(titleId);
+    assert.ok(html.includes(`aria-labelledby="${titleId}"`));
+    assert.match(html, /<progress[^>]*aria-label="Beantwortete Karten"[^>]*value="0"[^>]*max="[1-9]\d*"/);
+  }
+});
+
+test('translation rounds share the study frame and keep the selected language and answer settings', () => {
+  for (const targetLanguage of ['es', 'it', 'ja']) {
+    const html = render(getExerciseHref({ exerciseType: 'translation', targetLanguage, difficulty: 'medium', groupIds: [`${targetLanguage}-medium-travel`], practice: true }));
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+    assert.match(html, /Satzbau/);
+    assert.match(html, /<progress[^>]*value="0"/);
+    assert.match(html, new RegExp(`<textarea[^>]*lang="${targetLanguage}"`));
+    assert.match(html, /Antwort prüfen/);
+    if (targetLanguage === 'ja') {
+      const toggle = html.match(/<input[^>]*role="switch"[^>]*>/)?.[0];
+      assert.ok(toggle);
+      assert.doesNotMatch(toggle, /disabled=""/);
+    } else {
+      assert.match(html, /Akzente ignorieren/);
+    }
+  }
+});
+
 test('back links navigate round to groups to difficulties to home for every exercise and language', () => {
   for (const targetLanguage of ['es', 'it', 'ja']) {
     for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
@@ -79,7 +157,7 @@ test('back links navigate round to groups to difficulties to home for every exer
         showHiragana: false,
       };
       const round = render(getExerciseHref({ ...selection, practice: true }));
-      assert.match(round, /Aufgabe 1 von/);
+      assert.match(round, exerciseType === 'vocabulary' ? /Karte 1<\/strong> von/ : /Aufgabe 1 von/);
       const groupsHref = backHref(round);
       const groupsParams = new URL(groupsHref, 'https://example.test').searchParams;
       assert.equal(groupsParams.has('practice'), false);
@@ -121,19 +199,22 @@ test('invalid or unrelated groups cannot start a round from a URL', () => {
       exerciseType: 'vocabulary', targetLanguage: 'es', difficulty,
       groupIds: ['it-beginner-greetings', 'es-hard-opinions', 'missing'], practice: true,
     }));
-    assert.doesNotMatch(html, /Aufgabe 1 von/);
+    assert.doesNotMatch(html, /Aufgabe 1 von|Karte 1<\/strong> von/);
     assert.ok(backHref(html));
   }
 });
 
-test('Japanese rounds offer a labelled reading switch when the current task has Kanji', () => {
+test('all Japanese rounds place the labelled Hiragana switch and info button inside the progress card', () => {
   for (const exerciseType of ['vocabulary', 'translation', 'missingWord']) {
     const html = render(getExerciseHref({
       exerciseType, targetLanguage: 'ja', difficulty: 'medium',
       groupIds: ['ja-medium-travel'], practice: true,
     }));
-    assert.match(html, /role="switch"/);
-    assert.match(html, /Lesung in Hiragana anzeigen/);
+    const progressCard = html.match(/<div class="c-card c-exercise-progress">[\s\S]*?<\/progress><\/div>/)?.[0];
+    assert.ok(progressCard, exerciseType);
+    assert.match(progressCard, /role="switch"/);
+    assert.match(progressCard, /class="c-choice__text">Hiragana<\/span>/);
+    assert.match(progressCard, /aria-label="Informationen zur Hiragana-Lesung"/);
     assert.equal((html.match(/role="switch"/g) ?? []).length, 1);
     const toggle = html.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
     assert.doesNotMatch(toggle, /disabled=""/);
@@ -169,7 +250,7 @@ test('Hiragana setup controls stay visible and enable only for selected Japanese
     const html = render(getExerciseHref({
       exerciseType: 'vocabulary', targetLanguage, difficulty: 'beginner', groupIds: [`${targetLanguage}-beginner-food`],
     }));
-    assert.doesNotMatch(html, /Lesung in Hiragana anzeigen|Informationen zur Hiragana-Lesung/);
+    assert.doesNotMatch(html, /Informationen zur Hiragana-Lesung/);
   }
 });
 
@@ -179,7 +260,7 @@ test('kana-only current tasks keep a disabled, off Hiragana switch and an enable
       exerciseType, targetLanguage: 'ja', difficulty: 'beginner',
       groupIds: ['ja-beginner-greetings'], showHiragana: true, practice: true,
     }));
-    assert.match(html, /Aufgabe 1 von/);
+    assert.match(html, exerciseType === 'vocabulary' ? /Karte 1<\/strong> von/ : /Aufgabe 1 von/);
     const toggle = html.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
     assert.ok(toggle);
     assert.match(toggle, /disabled=""/);

@@ -27,6 +27,40 @@
   max-inline-size: 65ch;
 }
 
+.c-card--learning {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--c-border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--gradient-gold);
+}
+
+.c-card--learning::before,
+.c-card--learning::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -7rem;
+  inset-inline-end: -6rem;
+  inline-size: 15rem;
+  block-size: 15rem;
+  border: var(--border-width-thin) solid var(--c-primary);
+  border-radius: 50%;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.c-card--learning::after {
+  inset-block-start: -8.5rem;
+  inset-inline-end: -7.5rem;
+  inline-size: 18rem;
+  block-size: 18rem;
+  border-style: dashed;
+}
+
+.c-card--learning > * {
+  position: relative;
+}
+
 .c-card__action {
   align-self: flex-start;
   max-inline-size: 100%;

@@ -71,6 +71,55 @@ screen readers. It is defined in `base/_accessibility.scss`. Use descriptive ID
 variables such as `topicsDescriptionId` for `id` and ARIA references; React's
 `useId()` keeps the underlying values unique across component instances.
 
+Headings with `tabIndex={-1}` receive programmatic focus when a page step or card
+changes. They retain this announcement behaviour without a visible outline,
+using the shared heading rule in `base/_accessibility.scss`. Interactive controls
+retain their visible keyboard focus indicators.
+
+## Vocabulary cards
+
+`exercises/VocabularyCard` owns reveal state and uses `Card` and `Button` for its
+surface and actions. The source word remains visible while the answer opens below
+it. The reveal button is removed after opening the answer. Focus moves to the
+translation heading without scrolling, so keyboard users can read it and then
+Tab to the rating actions. The button label, description and controlled panel use
+linked IDs; the translation heading is described by its language label.
+Self-rating actions appear after reveal; an answer guard prevents submitting the
+same card twice. `Noch unsicher` records an incorrect answer for the existing
+repeat-mistakes flow. Card keys reset reveal state for each word and retry round.
+
+All three exercises place `JapaneseReadingSettings` in the shared progress card's
+header. Its visible label is `Hiragana`; the info button explains the reading help.
+It is enabled for Kanji and
+disabled/off for kana-only content while retaining the learner's preference.
+`JapaneseReading` supplies Hiragana on the Japanese side in either translation
+direction. Changing the preference keeps the current reveal and round state.
+
+Vocabulary `ExerciseFrame` uses `PageIntro` with `variant="compact"` and the existing
+`ExerciseProgress` with a card label and native progress element. Newly mounted
+words and the results heading receive focus. Card styles are in
+`components/_vocabulary-card.scss`. Vocabulary and translation share frame,
+progress and results styles in `components/_exercise-frame.scss`. Decorative
+gradient surfaces and rings are defined once by `c-card--learning` in `_card.scss`.
+
+## Translation exercises
+
+Translation uses the same `ExerciseFrame`, `PageIntro` and `ExerciseProgress` as
+vocabulary. Reading/answer settings are placed in the progress header. The
+`TranslationPrompt` renders the source sentence in a learning card;
+`WrittenQuestion` owns the native, visibly labelled textarea and feedback panel.
+All actions use `Button` variants, with no per-page button colours.
+
+Empty or whitespace-only answers cannot be checked. Enter adds a newline;
+Ctrl/Cmd+Enter submits through the native form. Composition events and the
+browser's IME flags prevent submission while Japanese text is being composed.
+After checking, the answer stays read-only, feedback is announced through a live
+status, and the same primary button becomes `Weiter` or `Ergebnis anzeigen`.
+Incorrect fields describe their feedback through ARIA and show a dashed border.
+Exercises with a real hint provide an accessible `Tipp anzeigen` disclosure.
+Japanese readings and accent options retain their existing round behaviour.
+Styles are in `components/_written-question.scss`.
+
 ## SelectGrid
 
 Decorative flags, exercise illustrations, teaser icons and setup panel icons share

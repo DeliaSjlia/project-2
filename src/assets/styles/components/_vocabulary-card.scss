@@ -1,0 +1,115 @@
+.c-vocabulary-card {
+  gap: calc(var(--space-unit) * 6);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.c-vocabulary-card__front {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--space-unit) * 3);
+  padding-block: calc(var(--space-unit) * 6);
+  text-align: center;
+}
+
+.c-vocabulary-card__language {
+  color: var(--c-muted);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.c-vocabulary-card__front > .c-vocabulary-card__language {
+  padding: var(--space-unit) calc(var(--space-unit) * 3);
+  border: var(--border-width-thin) solid var(--c-border-strong);
+  border-radius: var(--radius);
+  background: var(--c-surface-alt);
+  color: var(--c-heading);
+}
+
+.c-vocabulary-card h2,
+.c-vocabulary-card__answer {
+  max-inline-size: 100%;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.c-vocabulary-card__translation,
+.c-vocabulary-card__reveal {
+  min-block-size: 9rem;
+  padding: calc(var(--space-unit) * 6);
+  border: var(--border-width-thin) solid var(--c-border-strong);
+  border-radius: calc(var(--radius) * 2);
+  text-align: center;
+}
+
+.c-vocabulary-card__translation {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--space-unit) * 3);
+  background: var(--c-surface-alt);
+}
+
+.c-vocabulary-card__translation[hidden] {
+  display: none;
+}
+
+.c-vocabulary-card__answer {
+  color: var(--c-primary);
+}
+
+.c-vocabulary-card__reveal {
+  inline-size: 100%;
+  border-style: dashed;
+  background: var(--c-bg);
+  color: var(--c-primary);
+}
+
+.c-vocabulary-card__reveal:hover,
+.c-vocabulary-card__reveal:focus-visible {
+  border-color: var(--c-primary);
+  background: var(--c-surface-alt);
+}
+
+.c-vocabulary-card__reveal:is(:hover, :focus-visible) .c-icon-background {
+  background: var(--c-bg);
+}
+
+.c-vocabulary-card__reveal-content {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.c-vocabulary-card__reveal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.c-vocabulary-card__hint {
+  color: var(--c-text);
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+.c-vocabulary-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--space-unit) * 3);
+}
+
+.c-vocabulary-card__actions .btn {
+  inline-size: 100%;
+  border-color: var(--c-border-strong);
+  background: var(--c-surface-alt);
+}
+
+@media (max-width: 30rem) {
+  .c-vocabulary-card__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
