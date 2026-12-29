@@ -8,7 +8,7 @@ export default function PasswordPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const initialEmail = location.state?.email ?? "";
-  const { email, password, setPassword, error, loading, submit } =
+  const { email, password, setPassword, error, errorId, fieldProps, loading, submit } =
     useLoginForm(initialEmail);
 
   if (!initialEmail) {
@@ -35,12 +35,13 @@ export default function PasswordPage() {
             autoComplete="current-password"
             required
             autoFocus
+            {...fieldProps("password")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
 
-        {error && <p className="auth-error">{error}</p>}
+        {error && <p id={errorId} role="alert" className="auth-error">{error.message}</p>}
 
         <Button type="submit" loading={loading}>
           Anmelden

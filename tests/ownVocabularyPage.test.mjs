@@ -15,6 +15,7 @@ let OwnVocabularyPage;
 let userWordsMock;
 let OwnWordEditDialog;
 let OwnWordDeleteDialog;
+let SystemMessagesProvider;
 
 before(async () => {
   server = await createServer({
@@ -32,6 +33,7 @@ before(async () => {
   ({ userWordsMock } = await server.ssrLoadModule(mockUserWords));
   ({ default: OwnWordEditDialog } = await server.ssrLoadModule('/src/components/ownVocabulary/OwnWordEditDialog.jsx'));
   ({ default: OwnWordDeleteDialog } = await server.ssrLoadModule('/src/components/ownVocabulary/OwnWordDeleteDialog.jsx'));
+  ({ default: SystemMessagesProvider } = await server.ssrLoadModule('/src/components/SystemMessagesProvider.jsx'));
 });
 
 after(async () => {
@@ -45,13 +47,14 @@ function setWords(words, error = null) {
 }
 
 function render(url) {
-  return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] },
-    createElement(Routes, null,
-      createElement(Route, { path: '/', element: 'Startseite' }),
-      createElement(Route, {
-        path: '/:language/vocabulary/own',
-        element: createElement(OwnVocabularyPage, { userId: 'user-1' }),
-      }))));
+  return renderToStaticMarkup(createElement(SystemMessagesProvider, null,
+    createElement(MemoryRouter, { initialEntries: [url] },
+      createElement(Routes, null,
+        createElement(Route, { path: '/', element: 'Startseite' }),
+        createElement(Route, {
+          path: '/:language/vocabulary/own',
+          element: createElement(OwnVocabularyPage, { userId: 'user-1' }),
+        })))));
 }
 
 test('the form asks for both languages, and for a reading only in Japanese', () => {
@@ -86,7 +89,8 @@ test('the list shows every word with a checkbox under a header row with the lang
   assert.doesNotMatch(deleteButton, /\sdisabled=""/, 'it stays focusable, so it can be found');
   const hintId = /aria-describedby="([^"]+)"/.exec(deleteButton)[1];
   assert.match(html, new RegExp(`id="${hintId}"[^>]*>\\s*Wähle zuerst Vokabeln aus`), 'and says what to do first');
-  assert.match(html, /<p role="status"[^>]*><\/p>/, 'an empty status is ready for delete and save messages');
+  assert.doesNotMatch(html, /<p role="status"/, 'delete and save messages go to the system messages');
+  assert.match(html, /<div aria-live="polite"/, 'whose live regions are ready');
   assert.doesNotMatch(html, /<dialog/, 'the dialogs are shown only while confirming or editing');
 });
 

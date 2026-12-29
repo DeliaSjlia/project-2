@@ -6,7 +6,7 @@ import { useEmailStep } from "../hooks/useEmailStep.js";
 export default function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { email, setEmail, error, loading, submit } = useEmailStep(
+  const { email, setEmail, error, errorId, fieldProps, loading, submit } = useEmailStep(
     location.state?.email ?? "",
   );
 
@@ -29,12 +29,13 @@ export default function LoginPage() {
             placeholder="name@beispiel.ch"
             required
             autoFocus
+            {...fieldProps("email")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
 
-        {error && <p className="auth-error">{error}</p>}
+        {error && <p id={errorId} role="alert" className="auth-error">{error.message}</p>}
 
         <Button type="submit" loading={loading}>
           Weiter

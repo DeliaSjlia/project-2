@@ -11,7 +11,7 @@ import { auth } from "../firebase.js";
 import { toAuthUser } from "../models/authUser.js";
 import { withRetry } from "../utils/withRetry.js";
 
-export { getAuthErrorMessage } from "../utils/authErrors.js";
+export { getAuthErrorMessage, describeAuthError } from "../utils/authErrors.js";
 
 const authUserListeners = new Set();
 

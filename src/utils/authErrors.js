@@ -24,3 +24,19 @@ export function getAuthErrorMessage(error) {
       return "Authentifizierung fehlgeschlagen.";
   }
 }
+
+// The input an error is about. Errors about no input, such as a lost connection or too
+// many attempts, are about the system and go to a system message.
+const fieldsByCode = {
+  "auth/email-already-in-use": "email",
+  "auth/invalid-email": "email",
+  "auth/missing-email": "email",
+  "auth/weak-password": "password",
+  "auth/missing-password": "password",
+  "auth/invalid-credential": "password",
+};
+
+// { message, field }: field is "email", "password" or null for a system error.
+export function describeAuthError(error) {
+  return { message: getAuthErrorMessage(error), field: fieldsByCode[error?.code] ?? null };
+}

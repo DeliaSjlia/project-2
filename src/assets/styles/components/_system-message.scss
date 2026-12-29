@@ -1,0 +1,85 @@
+// The overlay at the bottom centre of the page. The container lets clicks through,
+// only the messages themselves can be clicked.
+.c-system-messages {
+  position: fixed;
+  inset-block-end: max(calc(var(--space-unit) * 4), env(safe-area-inset-bottom));
+  inset-inline: 0;
+  z-index: 100;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--space-unit) * 2);
+  padding-inline: calc(var(--space-unit) * 4);
+  pointer-events: none;
+}
+
+.c-system-messages__group {
+  display: grid;
+  gap: calc(var(--space-unit) * 2);
+  inline-size: min(100%, 480px);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.c-system-message {
+  --system-message-color: var(--c-primary);
+
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 3);
+  padding-block: calc(var(--space-unit) * 2);
+  padding-inline: calc(var(--space-unit) * 4) calc(var(--space-unit) * 2);
+  color: var(--c-heading);
+  background: var(--c-bg);
+  border: var(--border-width-thin) solid var(--c-border-strong);
+  border-inline-start: calc(var(--space-unit) * 1.5) solid var(--system-message-color);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  pointer-events: auto;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: c-system-message-in 200ms ease-out;
+  }
+}
+
+.c-system-message--success {
+  --system-message-color: var(--c-success);
+}
+
+.c-system-message--error {
+  --system-message-color: var(--c-error);
+}
+
+.c-system-message__icon {
+  flex-shrink: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--system-message-color);
+}
+
+.c-system-message__text {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.c-system-message__action,
+.c-system-message__close {
+  flex-shrink: 0;
+}
+
+@keyframes c-system-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-unit) * 2));
+  }
+}
+
+// Windows high contrast mode drops shadows and colours; the border keeps the outline.
+@media (forced-colors: active) {
+  .c-system-message {
+    border-color: CanvasText;
+  }
+}

@@ -26,5 +26,5 @@ test('a failed lookup stays on the page with a readable message', async () => {
   const result = await resolveEmailStep('kaputt', async () => {
     throw { code: 'auth/invalid-email' };
   });
-  assert.deepEqual(result, { error: 'Bitte gib eine gültige E-Mail-Adresse ein.' });
+  assert.deepEqual(result, { error: { message: 'Bitte gib eine gültige E-Mail-Adresse ein.', field: 'email' } });
 });

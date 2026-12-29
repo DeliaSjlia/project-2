@@ -3,7 +3,6 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import SignedOutRoute from "./components/SignedOutRoute.jsx";
-import CompletionSaveStatus from "./components/CompletionSaveStatus";
 import { useAuth } from "./hooks/useAuth.js";
 import useCompletionSaver from "./hooks/useCompletionSaver";
 import HomePage from "./pages/HomePage.jsx";
@@ -20,15 +19,13 @@ export default function App() {
     .some((path) => matchPath(path, pathname));
   const { user, isLoading: authLoading } = useAuth();
   const userId = user?.uid;
-  const saving = useCompletionSaver(userId);
+  const { onRoundComplete } = useCompletionSaver(userId);
 
   return (
     <>
       {!isAuthPage && <Header />}
 
       <main>
-        <CompletionSaveStatus attempts={saving.attempts} onRetry={saving.retry} />
-
         <Routes>
           <Route
             path="/"
@@ -44,7 +41,7 @@ export default function App() {
               <ProtectedRoute user={user} isLoading={authLoading}>
                 <ExercisePage
                   userId={userId}
-                  onRoundComplete={saving.onRoundComplete}
+                  onRoundComplete={onRoundComplete}
                 />
               </ProtectedRoute>
             }

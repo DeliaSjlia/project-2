@@ -5,7 +5,7 @@ import { useForgotPasswordForm } from "../hooks/useForgotPasswordForm.js";
 
 export default function ForgotPasswordPage() {
   const location = useLocation();
-  const { email, setEmail, message, error, loading, submit } =
+  const { email, setEmail, error, errorId, fieldProps, loading, submit } =
     useForgotPasswordForm(location.state?.email ?? "");
 
   return (
@@ -24,13 +24,13 @@ export default function ForgotPasswordPage() {
             autoComplete="email"
             placeholder="name@beispiel.ch"
             required
+            {...fieldProps("email")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
 
-        {error && <p className="auth-error">{error}</p>}
-        {message && <p className="auth-message">{message}</p>}
+        {error && <p id={errorId} role="alert" className="auth-error">{error.message}</p>}
 
         <Button type="submit" loading={loading}>
           Link senden

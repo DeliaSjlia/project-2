@@ -17,6 +17,8 @@ export default function RegisterPage() {
     name,
     setName,
     error,
+    errorId,
+    fieldProps,
     loading,
     submit,
   } = useRegisterForm(initialEmail);
@@ -45,6 +47,7 @@ export default function RegisterPage() {
             autoComplete="new-password"
             required
             autoFocus
+            {...fieldProps("password")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -57,6 +60,7 @@ export default function RegisterPage() {
             type="password"
             autoComplete="new-password"
             required
+            {...fieldProps("passwordRepeat")}
             value={passwordRepeat}
             onChange={(e) => setPasswordRepeat(e.target.value)}
           />
@@ -69,12 +73,13 @@ export default function RegisterPage() {
             autoComplete="nickname"
             placeholder="Dein Benutzername"
             required
+            {...fieldProps("name")}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
         </label>
 
-        {error && <p className="auth-error">{error}</p>}
+        {error && <p id={errorId} role="alert" className="auth-error">{error.message}</p>}
 
         <Button type="submit" loading={loading}>
           Konto erstellen

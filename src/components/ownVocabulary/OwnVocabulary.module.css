@@ -37,7 +37,7 @@
 }
 
 .form input[aria-invalid="true"] {
-  border-color: light-dark(#dc2626, #f87171);
+  border-color: var(--c-error);
   border-width: var(--border-width-thick);
 }
 
@@ -47,7 +47,7 @@
 }
 
 .error {
-  color: light-dark(#dc2626, #f87171);
+  color: var(--c-error);
 }
 
 .listHeader {

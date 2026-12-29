@@ -108,11 +108,7 @@ main:has(.auth-page) {
 }
 
 .auth-error {
-  color: #dc2626;
-}
-
-.auth-message {
-  color: #16a34a;
+  color: var(--c-error);
 }
 
 .auth-email {

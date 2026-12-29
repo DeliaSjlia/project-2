@@ -1,4 +1,4 @@
-import { getAuthErrorMessage } from "./authErrors.js";
+import { describeAuthError } from "./authErrors.js";
 
 // Decides where the login email step leads: existing accounts to the
 // password page, unknown addresses to registration.
@@ -12,6 +12,6 @@ export async function resolveEmailStep(email, checkEmailExists) {
       email: trimmedEmail,
     };
   } catch (error) {
-    return { error: getAuthErrorMessage(error) };
+    return { error: describeAuthError(error) };
   }
 }

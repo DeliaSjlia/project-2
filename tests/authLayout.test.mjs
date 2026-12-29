@@ -7,11 +7,13 @@ import { createServer } from 'vite';
 
 let server;
 let App;
+let SystemMessagesProvider;
 let ThemeToggle;
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false } });
   ({ default: App } = await server.ssrLoadModule('/src/App.jsx'));
+  ({ default: SystemMessagesProvider } = await server.ssrLoadModule('/src/components/SystemMessagesProvider.jsx'));
   ({ default: ThemeToggle } = await server.ssrLoadModule('/src/components/ThemeToggle.jsx'));
 });
 
@@ -20,7 +22,7 @@ after(async () => { await server?.close(); });
 function renderPage(pathname) {
   return renderToStaticMarkup(createElement(MemoryRouter, {
     initialEntries: [{ pathname, state: { email: 'learner@example.com' } }],
-  }, createElement(App)));
+  }, createElement(SystemMessagesProvider, null, createElement(App))));
 }
 
 function withThemeEnvironment(storage, prefersDark, run) {

@@ -4,6 +4,7 @@ import Button from "../ui/Button.jsx";
 import OwnWordDeleteDialog from "./OwnWordDeleteDialog.jsx";
 import OwnWordEditDialog from "./OwnWordEditDialog.jsx";
 import useUserWords from "../../hooks/useUserWords.js";
+import useSystemMessages from "../../hooks/useSystemMessages.js";
 import { deleteUserWord } from "../../services/userVocabularyService.js";
 import { getLanguage } from "../../data/languages.js";
 import styles from "./OwnVocabulary.module.css";
@@ -27,13 +28,14 @@ function SelectBox({ label, ...inputProps }) {
   );
 }
 
+// One message for a failed delete; the next attempt replaces it.
+const deleteErrorId = "own-words-delete-error";
+
 export default function OwnWordList({ userId, targetLanguage }) {
   const { words, error, retry } = useUserWords(userId, targetLanguage);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
-  // What the last delete or edit did, for screen readers and as a visible note.
-  const [status, setStatus] = useState("");
+  const { showMessage, dismissMessage } = useSystemMessages();
   const deleteHintId = useId();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // The word as it was when the edit started; it stays in the dialog even if it changes meanwhile.
@@ -67,14 +69,9 @@ export default function OwnWordList({ userId, targetLanguage }) {
   function askToDelete() {
     // Stays focusable while nothing is selected, so it can be found; it only explains then.
     if (selectedWords.length === 0) return;
-    setDeleteError("");
-    setStatus("");
+    // An error of an earlier attempt no longer applies.
+    dismissMessage(deleteErrorId);
     setConfirmingDelete(true);
-  }
-
-  function startEditing(word) {
-    setStatus("");
-    setEditingWord(word);
   }
 
   // Called after the confirmation has closed.
@@ -98,13 +95,15 @@ export default function OwnWordList({ userId, targetLanguage }) {
     setSelectedIds(new Set(failed.map((word) => word.id)));
     setDeleting(false);
     const deleted = toDelete.filter((word) => !failed.includes(word));
-    if (deleted.length === 1) setStatus(`„${deleted[0].sourceText}“ wurde gelöscht.`);
-    else if (deleted.length > 1) setStatus(`${deleted.length} Vokabeln wurden gelöscht.`);
+    if (deleted.length === 1) showMessage({ text: `„${deleted[0].sourceText}“ wurde gelöscht.` });
+    else if (deleted.length > 1) showMessage({ text: `${deleted.length} Vokabeln wurden gelöscht.` });
     if (failed.length > 0) {
       const names = failed.map((word) => `„${word.sourceText}“`).join(", ");
-      setDeleteError(
-        `${names} konnte${failed.length > 1 ? "n" : ""} nicht gelöscht werden. Bitte versuche es erneut.`,
-      );
+      showMessage({
+        id: deleteErrorId,
+        type: "error",
+        text: `${names} konnte${failed.length > 1 ? "n" : ""} nicht gelöscht werden. Bitte versuche es erneut.`,
+      });
     }
   }
 
@@ -147,8 +146,6 @@ export default function OwnWordList({ userId, targetLanguage }) {
           </div>
         )}
       </div>
-      {/* Always in the page, so a screen reader notices when the text changes. */}
-      <p role="status" className={status ? undefined : styles.visuallyHidden}>{status}</p>
       {confirmingDelete && (
         <OwnWordDeleteDialog
           words={selectedWords}
@@ -162,14 +159,9 @@ export default function OwnWordList({ userId, targetLanguage }) {
           userId={userId}
           word={editingWord}
           targetLanguage={targetLanguage}
-          onSaved={(text) => setStatus(`„${text}“ wurde gespeichert.`)}
+          onSaved={(text) => showMessage({ text: `„${text}“ wurde gespeichert.` })}
           onClose={() => setEditingWord(null)}
         />
-      )}
-      {deleteError && (
-        <p role="alert" className={styles.error}>
-          {deleteError}
-        </p>
       )}
       {error && (
         <>
@@ -223,7 +215,7 @@ export default function OwnWordList({ userId, targetLanguage }) {
                     iconOnly
                     aria-label={`„${word.sourceText}“ bearbeiten`}
                     disabled={deleting}
-                    onClick={() => startEditing(word)}
+                    onClick={() => setEditingWord(word)}
                   />
                 </td>
               </tr>
