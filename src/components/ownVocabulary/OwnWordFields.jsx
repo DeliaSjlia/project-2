@@ -28,20 +28,22 @@ export default function OwnWordFields({ word, setField, targetLanguage, saving, 
     };
   }
 
+  const language = getLanguage(targetLanguage);
+
   return (
     <>
       <label>
         Deutsch
-        <input ref={firstInputRef} required {...getInputProps("sourceText", "de")} />
+        <input ref={firstInputRef} required placeholder="z. B. die Katze" {...getInputProps("sourceText", "de")} />
       </label>
       <label>
-        {getLanguage(targetLanguage).label}
-        <input required {...getInputProps("targetText", targetLanguage)} />
+        {language.label}
+        <input required placeholder={`z. B. ${language.wordExample}`} {...getInputProps("targetText", targetLanguage)} />
       </label>
       {targetLanguage === "ja" && (
         <label>
           Lesung in Hiragana (optional)
-          <input {...getInputProps("hiragana", "ja")} />
+          <input placeholder={`z. B. ${language.readingExample}`} {...getInputProps("hiragana", "ja")} />
         </label>
       )}
     </>

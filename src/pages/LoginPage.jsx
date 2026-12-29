@@ -26,6 +26,7 @@ export default function LoginPage() {
           <input
             type="email"
             autoComplete="email"
+            placeholder="name@beispiel.ch"
             required
             autoFocus
             value={email}

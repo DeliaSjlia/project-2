@@ -182,7 +182,7 @@ export default function OwnWordList({ userId, targetLanguage }) {
       {!error && words === null && (
         <p role="status">Vokabeln werden geladen …</p>
       )}
-      {words?.length === 0 && <p>Du hast noch keine eigenen Vokabeln.</p>}
+      {words?.length === 0 && <p>Du hast noch keine eigenen Vokabeln. Füge oben deine ersten hinzu.</p>}
       {words?.length > 0 && (
         <table className={styles.table}>
           <thead>

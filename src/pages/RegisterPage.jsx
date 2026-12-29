@@ -48,6 +48,7 @@ export default function RegisterPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <span className="auth-hint">Mindestens 6 Zeichen.</span>
         </label>
 
         <label>
@@ -66,7 +67,7 @@ export default function RegisterPage() {
           <input
             type="text"
             autoComplete="nickname"
-            placeholder="Dein Name"
+            placeholder="Dein Benutzername"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}

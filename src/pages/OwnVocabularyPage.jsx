@@ -32,6 +32,10 @@ export default function OwnVocabularyPage({ userId }) {
         Zurück
       </Button>
       <h1>Eigene Vokabeln</h1>
+      <p>
+        Füge Wörter hinzu, die du üben möchtest. Du findest sie in der
+        Vokabelübung unter „Eigene Vokabeln“.
+      </p>
       {/* Outside the keyed part, so the picker keeps the keyboard focus when the language changes. */}
       <LanguagePicker
         compact

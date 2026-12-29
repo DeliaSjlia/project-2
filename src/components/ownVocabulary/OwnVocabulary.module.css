@@ -22,7 +22,7 @@
 
 .form label {
   display: grid;
-  gap: var(--space-unit);
+  gap: calc(var(--space-unit) * 2);
   inline-size: 100%;
 }
 
@@ -91,7 +91,6 @@
 .listActions {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--space-unit) * 2);
 }
 
 /* Read by screen readers, not shown: the select column needs a header, the checkboxes explain themselves. */
