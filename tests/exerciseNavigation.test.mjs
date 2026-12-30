@@ -157,7 +157,7 @@ test('back links navigate round to groups to difficulties to home for every exer
         showHiragana: false,
       };
       const round = render(getExerciseHref({ ...selection, practice: true }));
-      assert.match(round, exerciseType === 'vocabulary' ? /Karte 1<\/strong> von/ : /Aufgabe 1 von/);
+      assert.match(round, exerciseType === 'vocabulary' ? /Karte 1<\/strong> von/ : /Aufgabe 1<\/strong> von/);
       const groupsHref = backHref(round);
       const groupsParams = new URL(groupsHref, 'https://example.test').searchParams;
       assert.equal(groupsParams.has('practice'), false);
@@ -199,7 +199,7 @@ test('invalid or unrelated groups cannot start a round from a URL', () => {
       exerciseType: 'vocabulary', targetLanguage: 'es', difficulty,
       groupIds: ['it-beginner-greetings', 'es-hard-opinions', 'missing'], practice: true,
     }));
-    assert.doesNotMatch(html, /Aufgabe 1 von|Karte 1<\/strong> von/);
+    assert.doesNotMatch(html, /(?:Aufgabe|Karte) 1<\/strong> von/);
     assert.ok(backHref(html));
   }
 });
@@ -260,7 +260,7 @@ test('kana-only current tasks keep a disabled, off Hiragana switch and an enable
       exerciseType, targetLanguage: 'ja', difficulty: 'beginner',
       groupIds: ['ja-beginner-greetings'], showHiragana: true, practice: true,
     }));
-    assert.match(html, exerciseType === 'vocabulary' ? /Karte 1<\/strong> von/ : /Aufgabe 1 von/);
+    assert.match(html, exerciseType === 'vocabulary' ? /Karte 1<\/strong> von/ : /Aufgabe 1<\/strong> von/);
     const toggle = html.match(/<input\b[^>]*role="switch"[^>]*>/)?.[0];
     assert.ok(toggle);
     assert.match(toggle, /disabled=""/);

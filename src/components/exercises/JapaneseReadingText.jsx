@@ -15,9 +15,11 @@ function ReadingWord({ word, reading }) {
     function positionTooltip() {
       const tooltip = tooltipRef.current;
       tooltip.style.setProperty("--reading-shift", "0px");
+      tooltip.dataset.placement = "above";
       const bounds = tooltip.getBoundingClientRect();
       const shift = Math.max(8 - bounds.left, Math.min(0, window.innerWidth - 8 - bounds.right));
       tooltip.style.setProperty("--reading-shift", `${shift}px`);
+      if (bounds.top < 8) tooltip.dataset.placement = "below";
     }
 
     function handleKeyDown(event) {
@@ -31,10 +33,12 @@ function ReadingWord({ word, reading }) {
 
     positionTooltip();
     window.addEventListener("resize", positionTooltip);
+    window.addEventListener("scroll", positionTooltip, true);
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("pointerdown", handlePointerDown);
     return () => {
       window.removeEventListener("resize", positionTooltip);
+      window.removeEventListener("scroll", positionTooltip, true);
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("pointerdown", handlePointerDown);
     };
@@ -76,7 +80,7 @@ export default function JapaneseReadingText({ text, readings, showReadings = fal
     if (showReadings) {
       return (
         <ruby key={index} lang="ja" className="c-japanese-reading__ruby">
-          {part.text}<rp>（</rp><rt>{part.reading}</rt><rp>）</rp>
+          <span className="c-japanese-reading__ruby-base">{part.text}</span><rp>（</rp><rt>{part.reading}</rt><rp>）</rp>
         </ruby>
       );
     }

@@ -2,6 +2,7 @@
   display: inline-block;
   position: relative;
   max-inline-size: 100%;
+  line-height: 1.5;
 }
 
 .c-japanese-reading__word[data-open="true"] {
@@ -9,54 +10,87 @@
 }
 
 .c-japanese-reading__trigger {
+  --reading-highlight: color-mix(in srgb, var(--c-primary) 18%, transparent);
+
   min-block-size: 24px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   font: inherit;
   color: inherit;
-  line-height: 1.5;
+  line-height: inherit;
   cursor: help;
 }
 
-.c-japanese-reading__kanji {
+.c-japanese-reading__kanji,
+.c-japanese-reading__ruby-base {
   text-decoration-line: underline;
   text-decoration-style: dotted;
+  text-decoration-color: var(--c-primary);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
 }
 
-.c-japanese-reading__trigger:hover {
-  background: var(--c-secondary);
+.c-japanese-reading__trigger:hover,
+.c-japanese-reading__trigger:focus-visible,
+.c-japanese-reading__word[data-open="true"] > .c-japanese-reading__trigger {
+  background: var(--reading-highlight);
+  color: var(--c-primary);
+  box-shadow: 0 0 0 2px var(--reading-highlight);
 }
 
 .c-japanese-reading__trigger:focus-visible {
   outline: 3px solid var(--c-focus);
   outline-offset: 3px;
-  background: var(--c-secondary);
 }
 
 .c-japanese-reading__tooltip {
   position: absolute;
-  inset-block-start: 100%;
+  inset-block-end: calc(100% + var(--space-unit));
   inset-inline-start: 50%;
   transform: translateX(calc(-50% + var(--reading-shift, 0px)));
   inline-size: max-content;
   max-inline-size: calc(100vw - 16px);
-  padding: 0.4rem 0.65rem;
-  border: 2px solid var(--c-primary);
+  padding: var(--space-unit) calc(var(--space-unit) * 2.5);
+  border: var(--border-width-thin) solid color-mix(in srgb, var(--c-primary) 55%, var(--c-surface-alt));
   border-radius: var(--radius);
-  background: var(--c-bg);
-  color: var(--c-heading);
+  background: var(--c-surface-alt);
+  color: var(--c-primary);
   font-size: 1rem;
-  font-weight: normal;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.5;
   overflow-wrap: anywhere;
   box-shadow: 0 3px 8px rgb(0 0 0 / 15%);
 }
+
+.c-japanese-reading__tooltip::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  block-size: var(--space-unit);
+}
+
+.c-japanese-reading__tooltip[data-placement="below"] {
+  inset-block-start: calc(100% + var(--space-unit));
+  inset-block-end: auto;
+}
+
+.c-japanese-reading__tooltip[data-placement="below"]::after {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+}
+
 .c-japanese-reading__ruby {
+  margin-inline: 0.1em;
   ruby-align: center;
+  ruby-position: over;
+  ruby-overhang: none;
 }
 
 .c-japanese-reading__ruby rt {
+  color: var(--c-primary);
   font-size: 0.65em;
   font-weight: normal;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-align: center;
 }

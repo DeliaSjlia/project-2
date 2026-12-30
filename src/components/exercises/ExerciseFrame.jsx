@@ -5,11 +5,11 @@ import PageIntro from "../ui/PageIntro";
 import ExerciseProgress from "./ExerciseProgress";
 import ExerciseResults from "./ExerciseResults";
 
-export default function ExerciseFrame({ title, eyebrow, meta, settings, round, backTo, vocabulary = false, children }) {
+export default function ExerciseFrame({ title, eyebrow, meta, settings, round, backTo, vocabulary = false, className = "", children }) {
   const titleId = useId();
   const framed = vocabulary || Boolean(eyebrow);
   return (
-    <section className={framed ? "c-exercise-frame" : undefined} aria-label={framed ? undefined : title} aria-labelledby={framed ? titleId : undefined}>
+    <section className={[framed && "c-exercise-frame", className].filter(Boolean).join(" ") || undefined} aria-label={framed ? undefined : title} aria-labelledby={framed ? titleId : undefined}>
       <Button variant="text" icon={<ArrowLeft />} to={backTo}>
         Zurück
       </Button>

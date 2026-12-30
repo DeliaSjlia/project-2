@@ -22,8 +22,8 @@
 }
 
 .c-exercise-progress {
-  gap: calc(var(--space-unit) * 3);
-  padding: calc(var(--space-unit) * 4);
+  gap: calc(var(--space-unit) * 2);
+  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 4) calc(var(--space-unit) * 3);
   border-radius: calc(var(--radius) * 2);
   background: var(--c-surface);
   font-size: 0.875rem;
