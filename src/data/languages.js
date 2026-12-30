@@ -1,7 +1,8 @@
+// wordExample (and readingExample for Japanese) translate "die Katze", the placeholder of the German input.
 export const languages = [
-  { code: "es", label: "Spanisch", flag: "🇪🇸", translationInstruction: "Übersetze ins Spanische:" },
-  { code: "it", label: "Italienisch", flag: "🇮🇹", translationInstruction: "Übersetze ins Italienische:" },
-  { code: "ja", label: "Japanisch", flag: "🇯🇵", translationInstruction: "Übersetze ins Japanische:" },
+  { code: "es", label: "Spanisch", flag: "🇪🇸", translationInstruction: "Übersetze ins Spanische:", wordExample: "el gato" },
+  { code: "it", label: "Italienisch", flag: "🇮🇹", translationInstruction: "Übersetze ins Italienische:", wordExample: "il gatto" },
+  { code: "ja", label: "Japanisch", flag: "🇯🇵", translationInstruction: "Übersetze ins Japanische:", wordExample: "猫", readingExample: "ねこ" },
 ];
 
 export function getLanguage(code) {

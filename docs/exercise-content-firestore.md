@@ -93,9 +93,11 @@ users/{userId}/vocabulary/{wordId}  sourceText (German), targetText, targetLangu
 | `/:language/vocabulary/own` | form to add words, list to delete them |
 | `/:language/vocabulary?difficulty=own` | direction and start of a round with all own words |
 
-- **Rules** (`firestore.rules`): only the owner can read, create and delete words.
-  Texts have 1 to 200 characters and no other fields are allowed. Words cannot be
-  edited: delete the word and add it again.
+- **Rules** (`firestore.rules`): only the owner can read, create, edit and delete
+  words. Texts have 1 to 200 characters and no other fields are allowed. An edit
+  changes the texts only: `targetLanguage` and `createdAt` stay, so the word keeps
+  its place in the list, and `updatedAt` records the time of the last edit. Deploy
+  the rules (`npm run deploy:rules`) before using a version of the app that edits.
 - **Validation** (`src/utils/userVocabulary.js`): the same limits with messages for
   the user, and no kanji in the reading. Change the limits and the list of languages
   in the rules and in the app together.

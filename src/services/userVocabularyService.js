@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, deleteField, doc, onSnapshot, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { auth, db } from "../firebase.js";
 import { getUserWordData, toUserWord } from "../utils/userVocabulary.js";
 
@@ -16,6 +16,19 @@ export async function addUserWord(userId, word) {
     createdAt: serverTimestamp(),
   });
   return reference.id;
+}
+
+// Replaces the texts of a word. Its language and createdAt stay, so it keeps its place in
+// the list. An emptied reading is removed. Fails with the code "not-found" if the word
+// was deleted in the meantime.
+export async function updateUserWord(userId, wordId, word) {
+  assertSignedIn(userId);
+  const data = getUserWordData(word);
+  await updateDoc(doc(db, "users", userId, "vocabulary", wordId), {
+    ...data,
+    ...(data.hiragana ? {} : { hiragana: deleteField() }),
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function deleteUserWord(userId, wordId) {

@@ -13,6 +13,8 @@ const mockUserWords = fileURLToPath(new URL('./mocks/useUserWords.mock.js', impo
 let server;
 let OwnVocabularyPage;
 let userWordsMock;
+let OwnWordEditDialog;
+let OwnWordDeleteDialog;
 
 before(async () => {
   server = await createServer({
@@ -28,6 +30,8 @@ before(async () => {
   });
   ({ default: OwnVocabularyPage } = await server.ssrLoadModule('/src/pages/OwnVocabularyPage.jsx'));
   ({ userWordsMock } = await server.ssrLoadModule(mockUserWords));
+  ({ default: OwnWordEditDialog } = await server.ssrLoadModule('/src/components/ownVocabulary/OwnWordEditDialog.jsx'));
+  ({ default: OwnWordDeleteDialog } = await server.ssrLoadModule('/src/components/ownVocabulary/OwnWordDeleteDialog.jsx'));
 });
 
 after(async () => {
@@ -70,13 +74,20 @@ test('the list shows every word with a checkbox under a header row with the lang
   assert.match(html, /Deine Vokabeln \(2\)/);
   assert.match(html, /猫 \(ねこ\)/);
   assert.match(html, /<th scope="col">Deutsch<\/th><th scope="col">Japanisch<\/th>/);
-  assert.match(html, /aria-label="Alle Vokabeln auswählen"/);
+  assert.doesNotMatch(html, /aria-label="Alle Vokabeln auswählen"/, 'no select-all checkbox in the header');
+  assert.match(html, /<button[^>]*>.*Alle auswählen</, 'select all is a button');
   assert.match(html, /aria-label="„Katze“ auswählen"/);
   assert.match(html, /aria-label="„Hallo“ auswählen"/);
   assert.doesNotMatch(html, /löschen"/, 'rows have no delete button of their own');
-  assert.match(html, /<button[^>]*disabled=""[^>]*>.*Ausgewählte löschen</, 'nothing is selected yet');
-  assert.match(html, /<dialog[^>]*aria-labelledby="confirm-delete-title"/, 'deleting asks for confirmation first');
-  assert.doesNotMatch(html, /<dialog[^>]* open=/, 'the confirmation is closed until the user deletes');
+  assert.match(html, /<button[^>]*aria-label="„Katze“ bearbeiten"/, 'every row has an edit button');
+  assert.match(html, /<button[^>]*aria-label="„Hallo“ bearbeiten"/);
+  const deleteButton = /<button[^>]*>(?:(?!<\/button>).)*Alle löschen/.exec(html)[0];
+  assert.match(deleteButton, /aria-disabled="true"/, 'nothing is selected yet');
+  assert.doesNotMatch(deleteButton, /\sdisabled=""/, 'it stays focusable, so it can be found');
+  const hintId = /aria-describedby="([^"]+)"/.exec(deleteButton)[1];
+  assert.match(html, new RegExp(`id="${hintId}"[^>]*>\\s*Wähle zuerst Vokabeln aus`), 'and says what to do first');
+  assert.match(html, /<p role="status"[^>]*><\/p>/, 'an empty status is ready for delete and save messages');
+  assert.doesNotMatch(html, /<dialog/, 'the dialogs are shown only while confirming or editing');
 });
 
 test('HTML in a word is shown as text', () => {
@@ -102,4 +113,42 @@ test('loading, empty and failed lists are told apart', () => {
 
 test('an unknown language does not show the page', () => {
   assert.doesNotMatch(render('/xx/vocabulary/own'), /Eigene Vokabeln/);
+});
+
+test('the edit dialog starts with the word, in the fields of the add form', () => {
+  const html = renderToStaticMarkup(createElement(OwnWordEditDialog, {
+    userId: 'user-1',
+    word: { id: 'w1', sourceText: 'Katze', targetText: '猫', hiragana: 'ねこ' },
+    targetLanguage: 'ja',
+    onClose: () => {},
+  }));
+  assert.match(html, /<dialog[^>]*aria-labelledby="([^"]+)"[^>]*>.*<h2 id="\1"[^>]*>Vokabel bearbeiten<\/h2>/);
+  assert.match(html, /name="sourceText"[^>]*value="Katze"/);
+  assert.match(html, /name="targetText"[^>]*value="猫"/);
+  assert.match(html, /name="hiragana"[^>]*value="ねこ"/);
+  const formId = /<form id="([^"]+)"/.exec(html)[1];
+  assert.match(html, new RegExp(`Abbrechen.*<button[^>]*form="${formId}"[^>]*type="submit"[^>]*>.*Speichern`),
+    'Speichern submits the form from the button row');
+});
+
+test('without a reading, the Japanese edit dialog has an empty reading field', () => {
+  const html = renderToStaticMarkup(createElement(OwnWordEditDialog, {
+    userId: 'user-1',
+    word: { id: 'w2', sourceText: 'Hallo', targetText: 'こんにちは' },
+    targetLanguage: 'ja',
+    onClose: () => {},
+  }));
+  assert.match(html, /name="hiragana"[^>]*value=""/);
+});
+
+test('the delete confirmation names a single word, and several without a count', () => {
+  const render = (words) => renderToStaticMarkup(createElement(OwnWordDeleteDialog, { words, onConfirm: () => {}, onClose: () => {} }));
+  const one = render([{ id: 'w1', sourceText: 'Katze' }]);
+  assert.match(one, /<dialog[^>]*role="alertdialog"/);
+  assert.match(one, /Vokabel löschen\?/);
+  assert.match(one, /„Katze“ wird endgültig gelöscht/);
+  const two = render([{ id: 'w1', sourceText: 'Katze' }, { id: 'w2', sourceText: 'Hund' }]);
+  assert.match(two, />Vokabeln löschen\?</, 'no count in the title');
+  assert.match(two, /Die ausgewählten Vokabeln werden endgültig gelöscht/);
+  assert.match(two, /Abbrechen.*Löschen/, 'Abbrechen comes first');
 });

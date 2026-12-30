@@ -1,18 +1,22 @@
 import { useState } from "react";
-import { addUserWord } from "../services/userVocabularyService.js";
 
-const emptyWord = { sourceText: "", targetText: "", hiragana: "" };
+export const emptyWord = { sourceText: "", targetText: "", hiragana: "" };
 
 function getSaveErrorMessage(error) {
   // Errors without a code come from the validation and are written for the user.
   if (!error.code) return error.message;
+  if (error.code === "not-found") return "Diese Vokabel gibt es nicht mehr. Vielleicht wurde sie gelöscht.";
   console.error("Die Vokabel konnte nicht gespeichert werden:", error);
   return "Die Vokabel konnte nicht gespeichert werden. Bitte versuche es erneut.";
 }
 
-export default function useUserWordForm(userId, targetLanguage) {
-  const [word, setWord] = useState(emptyWord);
+// State of a form for one word, for adding and for editing. save(word) stores the word
+// and throws if that fails. With clearAfterSave the form starts over for the next word.
+export default function useUserWordForm(save, { initialWord = emptyWord, clearAfterSave = false } = {}) {
+  const [word, setWord] = useState(initialWord);
   const [error, setError] = useState("");
+  // The inputs the error is about; empty for errors such as a lost connection.
+  const [invalidFields, setInvalidFields] = useState([]);
   const [savedText, setSavedText] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -24,6 +28,7 @@ export default function useUserWordForm(userId, targetLanguage) {
     event.preventDefault();
     if (saving) return false;
     setError("");
+    setInvalidFields([]);
     setSavedText("");
 
     // Offline, Firestore would wait for a connection and the form would never finish.
@@ -34,17 +39,18 @@ export default function useUserWordForm(userId, targetLanguage) {
 
     setSaving(true);
     try {
-      await addUserWord(userId, { ...word, targetLanguage });
+      await save(word);
       setSavedText(word.sourceText.trim());
-      setWord(emptyWord);
+      if (clearAfterSave) setWord(emptyWord);
       return true;
     } catch (saveError) {
       setError(getSaveErrorMessage(saveError));
+      setInvalidFields(saveError.fields ?? []);
       return false;
     } finally {
       setSaving(false);
     }
   }
 
-  return { word, setField, error, savedText, saving, submit };
+  return { word, setField, error, invalidFields, savedText, saving, submit };
 }

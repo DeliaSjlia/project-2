@@ -51,6 +51,14 @@ export async function addDoc({ name }, data) {
   return { id: 'new-id' };
 }
 
+export function deleteField() {
+  return 'delete-field';
+}
+
+export async function updateDoc({ name }, data) {
+  firestoreMock.writes.push({ type: 'update', name, data });
+}
+
 export async function deleteDoc({ name }) {
   firestoreMock.writes.push({ type: 'delete', name });
 }

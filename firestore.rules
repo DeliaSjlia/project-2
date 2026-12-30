@@ -50,17 +50,27 @@ service cloud.firestore {
         return value is string && value.trim().size() > 0 && value.size() <= 200;
       }
 
+      // The fields of a stored word, the same after adding and after editing.
+      function isValidWord(data) {
+        return data.keys().hasAll(['sourceText', 'targetText', 'targetLanguage', 'createdAt'])
+          && isWordText(data.sourceText)
+          && isWordText(data.targetText)
+          && data.targetLanguage in ['es', 'it', 'ja']
+          && (!('hiragana' in data) || (data.targetLanguage == 'ja' && isWordText(data.hiragana)));
+      }
+
       allow read, delete: if isOwner();
       allow create: if isOwner()
-        && request.resource.data.keys().hasAll(['sourceText', 'targetText', 'targetLanguage', 'createdAt'])
+        && isValidWord(request.resource.data)
         && request.resource.data.keys().hasOnly(['sourceText', 'targetText', 'targetLanguage', 'hiragana', 'createdAt'])
-        && isWordText(request.resource.data.sourceText)
-        && isWordText(request.resource.data.targetText)
-        && request.resource.data.targetLanguage in ['es', 'it', 'ja']
-        && (!('hiragana' in request.resource.data)
-          || (request.resource.data.targetLanguage == 'ja' && isWordText(request.resource.data.hiragana)))
         && request.resource.data.createdAt == request.time;
-      // Words cannot be edited yet: delete and add again.
+      // Editing changes the texts only: the word keeps its language and its place in the list.
+      allow update: if isOwner()
+        && isValidWord(request.resource.data)
+        && request.resource.data.keys().hasOnly(['sourceText', 'targetText', 'targetLanguage', 'hiragana', 'createdAt', 'updatedAt'])
+        && request.resource.data.targetLanguage == resource.data.targetLanguage
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
     }
   }
 }

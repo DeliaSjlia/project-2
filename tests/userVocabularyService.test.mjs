@@ -55,11 +55,33 @@ test('a word is deleted from its owner\'s list', async () => {
   assert.deepEqual(firestoreMock.writes, [{ type: 'delete', name: 'users/user-1/vocabulary/w1' }]);
 });
 
+test('an edit replaces the texts, keeps language and creation time, and notes the server time', async () => {
+  await service.updateUserWord('user-1', 'w1', { ...word, sourceText: ' das Zuhause ' });
+  assert.deepEqual(firestoreMock.writes, [{
+    type: 'update',
+    name: 'users/user-1/vocabulary/w1',
+    data: { ...word, sourceText: 'das Zuhause', hiragana: 'delete-field', updatedAt: 'server-timestamp' },
+  }]);
+});
+
+test('an edit keeps a Japanese reading, and removes it when it was emptied', async () => {
+  const cat = { sourceText: 'Katze', targetText: '猫', targetLanguage: 'ja' };
+  await service.updateUserWord('user-1', 'w1', { ...cat, hiragana: 'ねこ' });
+  await service.updateUserWord('user-1', 'w1', { ...cat, hiragana: '  ' });
+  assert.deepEqual(firestoreMock.writes.map(({ data }) => data.hiragana), ['ねこ', 'delete-field']);
+});
+
+test('an invalid edit is not saved', async () => {
+  await assert.rejects(service.updateUserWord('user-1', 'w1', { ...word, sourceText: '' }), /Bitte fülle/);
+  assert.deepEqual(firestoreMock.writes, []);
+});
+
 test('nothing is written for a signed-out or different user', async () => {
   for (const currentUser of [null, { uid: 'user-2' }]) {
     auth.currentUser = currentUser;
     await assert.rejects(service.addUserWord('user-1', word), /melde dich an/);
     await assert.rejects(service.deleteUserWord('user-1', 'w1'), /melde dich an/);
+    await assert.rejects(service.updateUserWord('user-1', 'w1', word), /melde dich an/);
   }
   assert.deepEqual(firestoreMock.writes, []);
 });
