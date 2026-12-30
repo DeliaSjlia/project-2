@@ -3,10 +3,12 @@ import Button from "../components/ui/Button.jsx";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import AuthEmail from "../components/AuthEmail.jsx";
 import { useRegisterForm } from "../hooks/useRegisterForm.js";
+import useToast from "../hooks/useToast.js";
 
 export default function RegisterPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { notify } = useToast();
   const initialEmail = location.state?.email ?? "";
   const {
     email,
@@ -27,6 +29,7 @@ export default function RegisterPage() {
 
   async function handleSubmit(event) {
     if (await submit(event)) {
+      notify({ id: "registration-success", variant: "success", title: "Konto erstellt", description: "Deine Registrierung war erfolgreich. Schön, dass du dabei bist!" });
       navigate("/", { replace: true });
     }
   }
@@ -73,7 +76,7 @@ export default function RegisterPage() {
           />
         </label>
 
-        {error && <p className="auth-error">{error}</p>}
+        {error && <p className="auth-error" role="alert">{error}</p>}
 
         <Button type="submit" loading={loading}>
           Konto erstellen

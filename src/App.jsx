@@ -2,7 +2,9 @@ import { matchPath, Navigate, Route, Routes, useLocation } from "react-router";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SignedOutRoute from "./components/SignedOutRoute.jsx";
-import CompletionSaveStatus from "./components/CompletionSaveStatus";
+import CompletionSaveNotifications from "./components/CompletionSaveNotifications.jsx";
+import CompletionSaveRecovery from "./components/CompletionSaveRecovery.jsx";
+import ToastProvider from "./components/ToastProvider.jsx";
 import { useAuth } from "./hooks/useAuth.js";
 import useCompletionSaver from "./hooks/useCompletionSaver";
 import HomePage from "./pages/HomePage.jsx";
@@ -12,7 +14,7 @@ import PasswordPage from "./pages/PasswordPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 
-export default function App() {
+function AppContent() {
   const { pathname } = useLocation();
   const isAuthPage = ["/login", "/login/password", "/register", "/forgot-password"]
     .some((path) => matchPath(path, pathname));
@@ -24,8 +26,8 @@ export default function App() {
     <>
       {!isAuthPage && <Header />}
 
-      <main>
-        <CompletionSaveStatus attempts={saving.attempts} onRetry={saving.retry} />
+      <main tabIndex={-1}>
+        <CompletionSaveNotifications attempts={saving.attempts} />
 
         <Routes>
           <Route
@@ -77,9 +79,14 @@ export default function App() {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        {!isAuthPage && <CompletionSaveRecovery attempts={saving.attempts} onRetry={saving.retry} />}
       </main>
 
       <Footer />
     </>
   );
+}
+
+export default function App() {
+  return <ToastProvider><AppContent /></ToastProvider>;
 }
